@@ -13,10 +13,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 # CONFIG
 # ------------------------------------------------------------------
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(APP_DIR, "database.db")
-
-# 👉 CHANGE THIS PASSWORD BEFORE DEPLOYING / SHARING!
-ADMIN_PASSWORD = "ChangeMe123!"
+DATABASE = os.environ.get("DB_PATH", os.path.join(APP_DIR, "database.db"))# 👉 CHANGE THIS PASSWORD BEFORE DEPLOYING / SHARING!
+ADMIN_PASSWORD = "bebe"
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 
 app = Flask(__name__)
@@ -195,4 +193,5 @@ if __name__ == "__main__":
     print("  Admin panel   →  http://127.0.0.1:5000/admin")
     print(f"  Admin password: {ADMIN_PASSWORD}")
     print("=" * 55)
-    app.run(debug=True, host="0.0.0.0", port=5000)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(debug=False, host="0.0.0.0", port=port)
