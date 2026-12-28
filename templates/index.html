@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>A Little Surprise For You ❤️</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<!-- ============ BACKGROUND LAYERS ============ -->
+<canvas id="stars-canvas"></canvas>
+<canvas id="fireworks-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+<div id="hearts-layer"></div>
+<div id="cursor-heart-layer"></div>
+
+<!-- ============ AUDIO ============ -->
+<audio id="bgMusic" loop preload="auto">
+ <source src="/static/music/romantic.mp3" type="audio/mpeg">
+</audio><div id="music-controls">
+  <button id="musicToggle" title="Music ON/OFF">🔇 Music</button>
+  <button id="soundToggle" title="Sound Effects ON/OFF">🔊 SFX</button>
+</div>
+
+<!-- ============ PAGE 1: THE FIRST GIFT ============ -->
+<section class="scene active" id="page1">
+  <div class="page-inner">
+    <div class="gift-box" id="giftBox1" role="button" aria-label="Open the gift">
+      <div class="gift-lid"></div>
+      <div class="gift-body">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-bow"></div>
+      </div>
+      <div class="gift-glow"></div>
+    </div>
+    <p class="click-hint">Click to Open 🎁</p>
+  </div>
+</section>
+
+<!-- ============ PAGE 2: A MESSAGE FOR YOU ============ -->
+<section class="scene" id="page2">
+  <div class="page-inner">
+    <div class="envelope" id="envelope">
+      <div class="envelope-back"></div>
+      <div class="letter">
+        <h2 class="letter-title">A Message For You 💌</h2>
+        <p>In this new year bebe, I just want you to know how special you are to me from my heart. Meeting you is soo unexpected that we ended up to be like this HAHAHA, and I am grateful bebe that I got the chance to know you.</p>
+        <p>I don't know what the future holds for us, but I want to make more memories, share more smiles, and discover more things about each other.</p>
+        <p>I have a few questions for you bebe. I hope you'll answer honestly. ❤️</p>
+      </div>
+      <div class="envelope-front"></div>
+    </div>
+    <button class="btn" id="toPage3">Continue ❤️</button>
+  </div>
+</section>
+<!-- ============ PAGE 3: DO YOU LOVE ME? ============ -->
+<section class="scene" id="page3">
+  <div class="page-inner card">
+    <h1>Do you love me? 🥺❤️</h1>
+    <p class="subtitle">Be honest... the truth is always beautiful ✨</p>
+    <div class="btn-row">
+      <button class="btn btn-yes" id="yes3">YES ❤️</button>
+      <button class="btn btn-no" id="no3">NO 💔</button>
+    </div>
+    <p class="reaction" id="reaction3"></p>
+  </div>
+</section>
+
+<!-- ============ PAGE 4: ARE YOU SURE? ============ -->
+<section class="scene" id="page4">
+  <div class="page-inner card">
+    <h1>Are you really sure? ❤️</h1>
+    <p class="subtitle">Think again... my heart is watching 👀</p>
+    <div class="btn-row">
+      <button class="btn btn-yes" id="yes4">YES, I'M SURE! ❤️</button>
+      <button class="btn btn-no" id="no4">NO 😭</button>
+    </div>
+    <p class="reaction" id="reaction4"></p>
+  </div>
+</section>
+
+<!-- ============ PAGE 5: THE BIG SURPRISE ============ -->
+<section class="scene" id="page5">
+  <div class="page-inner">
+    <h1>The Big Surprise 🎀</h1>
+    <div class="gift-box big" id="giftBox5">
+      <div class="gift-lid"></div>
+      <div class="gift-body">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-bow"></div>
+      </div>
+      <div class="gift-glow"></div>
+    </div>
+    <button class="btn" id="openSurpriseBtn">OPEN YOUR SURPRISE! 🎁</button>
+  </div>
+</section>
+
+<!-- ============ FINAL REVEAL ============ -->
+<section class="scene" id="pageFinal">
+  <div class="page-inner card final-card">
+    <p class="intro-line">There's something I've been wanting to ask you...</p>
+    <h1 class="big-question">CAN I COURT YOU? 🥺❤️</h1>
+    <div class="btn-row">
+      <button class="btn btn-yes" id="finalYes1" data-btn="YES! ❤️">YES! ❤️</button>
+      <button class="btn btn-yes" id="finalYes2" data-btn="YES, OF COURSE! 💗">YES, OF COURSE! 💗</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUCCESS SCREEN ============ -->
+<section class="scene" id="pageSuccess">
+  <div class="page-inner card success-card">
+    <h1>YOU JUST MADE MY NEW YEAR EXTRA SPECIAL! ❤️🎆</h1>
+    <p>Thank you for bebe for make me feel that I'm also have a special place in your heart. I hope that our love will never fades away.</p>
+    <p>Let's take the steps together bebe, one step at a time until we succeed.My heart is full of joy and happiness bebe. ❤️</p>
+
+    <div class="message-box">
+      <h2>Do you have something you want to tell me bebe? 💌</h2>
+      <textarea id="personalMessage"
+                placeholder="Write something for me... I'd love to hear what you have to say. ❤️"
+                rows="5"></textarea>
+      <button class="btn" id="sendMessageBtn">SEND MESSAGE 💌</button>
+      <p class="confirm-msg" id="messageConfirm"></p>
+    </div>
+
+    <button class="btn ghost" id="restartBtn">Replay Experience 🔁</button>
+  </div>
+</section>
+
+<!-- ============ LOADING OVERLAY ============ -->
+<div id="loadingOverlay">
+  <div class="loader-heart">❤️</div>
+</div>
+
+<script src="{{ url_for('static', filename='js/fireworks.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app_new.js') }}"></script>
+</body>
+</html>

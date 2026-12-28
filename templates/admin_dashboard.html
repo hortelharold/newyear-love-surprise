@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Answers ❤️ — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+<header class="admin-header">
+  <h1>My Answers ❤️</h1>
+  <a class="logout-link" href="{{ url_for('admin_logout') }}">Logout</a>
+</header>
+
+<main class="admin-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="flash flash-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% if responses %}
+    <p class="count-line">Total responses: <strong>{{ responses|length }}</strong></p>
+
+    {% set latest = responses[0] %}
+    <section class="latest-card">
+      <span class="badge">LATEST RESPONSE</span>
+      <h2>#{{ latest.id }} — {{ latest.selected_button }}</h2>
+      <p><strong>Final Answer:</strong> {{ latest.final_answer }}</p>
+      <p><strong>Answered at:</strong> {{ latest.created_at }}</p>
+      {% if latest.personal_message %}
+        <div class="msg-box">
+          <p class="msg-label">Personal Message:</p>
+          <p class="msg-text">{{ latest.personal_message }}</p>
+          <p class="msg-time">Submitted at: {{ latest.message_submitted_at }}</p>
+        </div>
+      {% else %}
+        <p class="no-msg">No personal message submitted yet.</p>
+      {% endif %}
+    </section>
+
+    <h2 class="section-title">All Responses</h2>
+    <div class="responses-grid">
+      {% for r in responses %}
+        <article class="response-card">
+          <div class="card-header">
+            <span class="response-id">#{{ r.id }}</span>
+            <form method="POST" action="{{ url_for('admin_delete', response_id=r.id) }}"
+                  onsubmit="return confirm('Delete this response permanently?');">
+              <button class="delete-btn" type="submit">Delete</button>
+            </form>
+          </div>
+          <p><strong>Button clicked:</strong> {{ r.selected_button }}</p>
+          <p><strong>Answered:</strong> {{ r.created_at }}</p>
+          {% if r.personal_message %}
+            <div class="msg-box">
+              <p class="msg-label">Message:</p>
+              <p class="msg-text">{{ r.personal_message }}</p>
+              <p class="msg-time">{{ r.message_submitted_at }}</p>
+            </div>
+          {% else %}
+            <p class="no-msg">No message submitted.</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-heart">💔</div>
+      <h2>No responses yet</h2>
+      <p>Nobody has answered the question yet. Check back soon ❤️</p>
+    </div>
+  {% endif %}
+</main>
+</body>
+</html>
