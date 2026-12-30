@@ -481,6 +481,15 @@
     return d.toLocaleDateString("en-US", opts);
   }
 
+  function formatCertTime() {
+    var d = new Date();
+    var opts = {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    };
+    return d.toLocaleTimeString("en-US", opts);
+  }
   if (finalYes) {
     finalYes.addEventListener("click", function () {
       playPop(1000);
@@ -491,13 +500,14 @@
         window.NYLS.dropConfetti(400);
       }
       var dateEl = document.getElementById("certDate");
+      var timeEl = document.getElementById("certTime");
       if (dateEl) dateEl.textContent = formatCertDate();
+      if (timeEl) timeEl.textContent = formatCertTime();
       setTimeout(function () {
         withLoading(function () { showScene("pageCertificate"); }, 1800);
       }, 1800);
     });
   }
-
   // =====================================================
   // CERTIFICATE DOWNLOAD — PHOTO + PDF
   // =====================================================
