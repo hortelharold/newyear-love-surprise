@@ -46,7 +46,7 @@ def init_db():
             )
         """)
         conn.commit()
-        # Migrate older tables that don't have client_id column
+        # Migrate older tables that don't have client_id / updated_at columns
         try:
             conn.execute("ALTER TABLE journey ADD COLUMN client_id TEXT")
         except Exception:
@@ -102,7 +102,7 @@ def index():
 
 @app.route("/api/session/start", methods=["POST"])
 def start_session():
-    """Called from JS on first interaction. Uses a client-generated ID instead of a cookie."""
+    """Called from JS on first interaction. Uses client_id instead of a cookie."""
     data = request.get_json(silent=True) or {}
     client_id = (data.get("client_id") or "").strip()
     if not client_id:
