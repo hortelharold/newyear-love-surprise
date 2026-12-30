@@ -145,7 +145,7 @@
   <div class="page-inner cert-scene">
 
     <div class="certificate" id="certificate">
-      <!-- Ornate frame layers -->
+      <!-- Frame layers -->
       <div class="cert-frame-outer"></div>
       <div class="cert-frame-inner"></div>
 
@@ -158,7 +158,6 @@
       <!-- Seal -->
       <div class="cert-seal">
         <span class="cert-seal-heart">❤</span>
-        <span class="cert-seal-ribbon"></span>
       </div>
 
       <!-- Header -->
@@ -168,15 +167,17 @@
       <h1 class="cert-title">Certificate of Love</h1>
       <p class="cert-subtitle">— Official Recognition of a Special Beginning —</p>
 
-      <!-- Formal preamble -->
+      <!-- Preamble -->
       <p class="cert-preamble">
         Be it known to all persons present and to all whom these presents may come,
         that the following two souls have this day been united in a special bond of
         affection, trust, and mutual devotion.
       </p>
 
-      <!-- Names block -->
+      <!-- Recognizing -->
       <p class="cert-recognizing">This certifies that</p>
+
+      <!-- Names -->
       <div class="cert-names">
         <div class="cert-name">JOHN CHRISTIAN DIONSAY</div>
         <div class="cert-and">and</div>
@@ -190,23 +191,23 @@
         and are from this day forward forever bound in their shared story.
       </p>
 
-      <!-- Details grid -->
+      <!-- Details -->
       <div class="cert-details">
         <div class="cert-detail-row">
-          <span class="cert-detail-label">Date of Union:</span>
+          <span class="cert-detail-label">Date of Union</span>
           <span class="cert-detail-value" id="certDate"></span>
         </div>
         <div class="cert-detail-row">
-          <span class="cert-detail-label">Proof of Love:</span>
+          <span class="cert-detail-label">Proof of Love</span>
           <span class="cert-detail-value">A heartfelt YES and the beginning of our journey together</span>
         </div>
         <div class="cert-detail-row">
-          <span class="cert-detail-label">Status:</span>
+          <span class="cert-detail-label">Status</span>
           <span class="cert-detail-value">A NEW CHAPTER BEGINS ❤️</span>
         </div>
       </div>
 
-      <!-- Signature area -->
+      <!-- Signatures -->
       <div class="cert-signatures">
         <div class="sig">
           <div class="sig-line"></div>
@@ -232,7 +233,6 @@
       </div>
     </div>
 
-    <!-- Actions -->
     <div class="cert-actions">
       <button class="btn" id="downloadCert">DOWNLOAD OUR CERTIFICATE ❤️</button>
       <button class="btn ghost" id="exitCert">EXIT 🚪</button>
@@ -240,11 +240,6 @@
     <p class="cert-hint" id="downloadHint"></p>
   </div>
 </section>
-<!-- LOADING OVERLAY -->
-<div id="loadingOverlay">
-  <div class="loader-heart">❤️</div>
-</div>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="{{ url_for('static', filename='js/fireworks.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}?v=3"></script>

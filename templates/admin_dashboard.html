@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>My Answers ❤️ — Admin</title>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<title>Our Answers ❤️ — Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 </head>
 <body>
 <header class="admin-header">
-  <h1>My Answers ❤️</h1>
+  <h1>Our Answers ❤️</h1>
   <a class="logout-link" href="{{ url_for('admin_logout') }}">Logout</a>
 </header>
 
@@ -22,56 +22,77 @@
     {% endif %}
   {% endwith %}
 
-  {% if responses %}
-    <p class="count-line">Total responses: <strong>{{ responses|length }}</strong></p>
+  {% if journeys %}
+    <p class="count-line">Total journeys: <strong>{{ journeys|length }}</strong></p>
 
-    {% set latest = responses[0] %}
+    {% set latest = journeys[0] %}
     <section class="latest-card">
-      <span class="badge">LATEST RESPONSE</span>
-      <h2>#{{ latest.id }} — {{ latest.selected_button }}</h2>
-      <p><strong>Final Answer:</strong> {{ latest.final_answer }}</p>
-      <p><strong>Answered at:</strong> {{ latest.created_at }}</p>
-      {% if latest.personal_message %}
-        <div class="msg-box">
-          <p class="msg-label">Personal Message:</p>
-          <p class="msg-text">{{ latest.personal_message }}</p>
-          <p class="msg-time">Submitted at: {{ latest.message_submitted_at }}</p>
-        </div>
-      {% else %}
-        <p class="no-msg">No personal message submitted yet.</p>
+      <span class="badge">LATEST JOURNEY</span>
+      <h2>#{{ latest.id }} — {{ latest.selected_button or "In progress..." }}</h2>
+      <div class="answer-row"><strong>Do you love me?</strong> {{ latest.love_answer or "—" }}</div>
+      <div class="answer-row"><strong>Legit dyod to?</strong> {{ latest.legit_answer or "—" }}</div>
+      <div class="answer-row"><strong>Why do you love me?</strong></div>
+      <div class="msg-box">
+        <p class="msg-text">{{ latest.why_answer or "(no answer)" }}</p>
+      </div>
+      <div class="answer-row"><strong>Final Answer:</strong> {{ latest.final_answer or "—" }}</div>
+      <div class="answer-row"><strong>Button clicked:</strong> {{ latest.selected_button or "—" }}</div>
+      <div class="answer-row"><strong>Started at:</strong> {{ latest.created_at }}</div>
+      {% if latest.completed_at %}
+        <div class="answer-row"><strong>Completed at:</strong> {{ latest.completed_at }}</div>
       {% endif %}
     </section>
 
-    <h2 class="section-title">All Responses</h2>
+    <h2 class="section-title">All Journeys</h2>
     <div class="responses-grid">
-      {% for r in responses %}
+      {% for j in journeys %}
         <article class="response-card">
           <div class="card-header">
-            <span class="response-id">#{{ r.id }}</span>
-            <form method="POST" action="{{ url_for('admin_delete', response_id=r.id) }}"
-                  onsubmit="return confirm('Delete this response permanently?');">
+            <span class="response-id">#{{ j.id }}</span>
+            <form method="POST" action="{{ url_for('admin_delete', jid=j.id) }}"
+                  onsubmit="return confirm('Delete journey #{{ j.id }} permanently?');">
               <button class="delete-btn" type="submit">Delete</button>
             </form>
           </div>
-          <p><strong>Button clicked:</strong> {{ r.selected_button }}</p>
-          <p><strong>Answered:</strong> {{ r.created_at }}</p>
-          {% if r.personal_message %}
+
+          <div class="answer-block">
+            <div class="answer-label">1. Do you love me?</div>
+            <div class="answer-value">{{ j.love_answer or "—" }}</div>
+          </div>
+          <div class="answer-block">
+            <div class="answer-label">2. Legit dyod to?</div>
+            <div class="answer-value">{{ j.legit_answer or "—" }}</div>
+          </div>
+          <div class="answer-block">
+            <div class="answer-label">3. Why do you love me?</div>
             <div class="msg-box">
-              <p class="msg-label">Message:</p>
-              <p class="msg-text">{{ r.personal_message }}</p>
-              <p class="msg-time">{{ r.message_submitted_at }}</p>
+              <p class="msg-text">{{ j.why_answer or "(no answer)" }}</p>
             </div>
-          {% else %}
-            <p class="no-msg">No message submitted.</p>
-          {% endif %}
+          </div>
+          <div class="answer-block">
+            <div class="answer-label">4. Final answer</div>
+            <div class="answer-value">
+              {{ j.final_answer or "—" }}
+              {% if j.selected_button %}<br><small>{{ j.selected_button }}</small>{% endif %}
+            </div>
+          </div>
+          <div class="answer-block">
+            <div class="answer-label">Timeline</div>
+            <div class="timeline">
+              <span>Started: {{ j.created_at }}</span>
+              {% if j.completed_at %}
+                <span>Completed: {{ j.completed_at }}</span>
+              {% endif %}
+            </div>
+          </div>
         </article>
       {% endfor %}
     </div>
   {% else %}
     <div class="empty-state">
       <div class="empty-heart">💔</div>
-      <h2>No responses yet</h2>
-      <p>Nobody has answered the question yet. Check back soon ❤️</p>
+      <h2>No journeys yet</h2>
+      <p>Nobody has opened the surprise yet. Check back soon ❤️</p>
     </div>
   {% endif %}
 </main>
