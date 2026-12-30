@@ -1,5 +1,5 @@
 /* =====================================================
-   OUR LITTLE LOVE STORY — MAIN LOGIC (v4 FIXED)
+   OUR LITTLE LOVE STORY — MAIN LOGIC (v8 FINAL)
 ===================================================== */
 (function () {
   "use strict";
@@ -32,8 +32,11 @@
     if (!overlay) { callback(); return; }
     overlay.classList.add("show");
     setTimeout(function () {
-      callback();
-      overlay.classList.remove("show");
+      try {
+        callback();
+      } finally {
+        overlay.classList.remove("show");
+      }
     }, delay);
   }
 
@@ -154,7 +157,7 @@
   }
 
   // =====================================================
-  // PAGE 1: FIRST GIFT  →  LETTER
+  // PAGE 1: FIRST GIFT → LETTER
   // =====================================================
   var letterText = "Before this new year begins, I just want you to know how special you are to me. Meeting you was unexpected, and I am grateful for the chance to know you. I have a few questions for you — I hope you'll answer honestly. ❤️";
 
@@ -331,8 +334,7 @@
   }
 
   // =====================================================
-  // =====================================================
-  // PAGE 6.5: PERSONAL LETTER → FINAL GIFT
+  // PAGE 6.5: PERSONAL LETTER → FINAL PAGE
   // =====================================================
   var toPageFinalBtn = document.getElementById("toPageFinal");
   if (toPageFinalBtn) {
@@ -340,35 +342,24 @@
       playPop(780);
       withLoading(function () {
         showScene("pageFinal");
-        // Force final gift to appear on mobile by resetting display + reflow
-        if (giftBoxFinal) {
-          giftBoxFinal.style.display = "none";
-          void giftBoxFinal.offsetHeight;   // force reflow
-          giftBoxFinal.style.display = "";
-          giftBoxFinal.style.opacity = "1";
-          giftBoxFinal.style.visibility = "visible";
-        }
-        if (finalGiftHint) {
-          finalGiftHint.style.display = "";
-          finalGiftHint.style.opacity = "1";
-        }
       }, 600);
     });
   }
+
   // =====================================================
-  // PAGE 7: FINAL GIFT + QUESTION
+  // PAGE 7: FINAL HEART + QUESTION
   // =====================================================
-  var giftBoxFinal = document.getElementById("giftBoxFinal");
+  var finalHeart = document.getElementById("finalHeart");
   var finalGiftHint = document.getElementById("finalGiftHint");
   var finalReveal = document.getElementById("finalReveal");
   var finalGiftOpened = false;
 
-  if (giftBoxFinal) {
-    giftBoxFinal.addEventListener("click", function () {
+  if (finalHeart) {
+    finalHeart.addEventListener("click", function () {
       if (finalGiftOpened) return;
       finalGiftOpened = true;
       playPop(900);
-      giftBoxFinal.classList.add("opening");
+      finalHeart.classList.add("opening");
       if (finalGiftHint) finalGiftHint.style.display = "none";
       if (window.NYLS) {
         window.NYLS.startFireworks(3500);
@@ -376,9 +367,15 @@
       }
       setTimeout(function () {
         if (finalReveal) finalReveal.hidden = false;
-        giftBoxFinal.style.display = "none";
+        finalHeart.style.display = "none";
       }, 1000);
     });
+
+    // Touch fallback for mobile
+    finalHeart.addEventListener("touchstart", function (e) {
+      e.preventDefault();
+      finalHeart.click();
+    }, { passive: false });
   }
 
   var finalNo = document.getElementById("finalNo");
@@ -397,9 +394,9 @@
       giftBoxBig.style.display = "";
     }
     if (bigGiftHint) bigGiftHint.style.display = "";
-    if (giftBoxFinal) {
-      giftBoxFinal.classList.remove("opening");
-      giftBoxFinal.style.display = "";
+    if (finalHeart) {
+      finalHeart.classList.remove("opening");
+      finalHeart.style.display = "";
     }
     if (finalGiftHint) finalGiftHint.style.display = "";
     if (finalReveal) finalReveal.hidden = true;
@@ -536,7 +533,6 @@
       playPop(500);
       var sure = confirm("Leave the certificate and start again?");
       if (!sure) return;
-      // Reset everything
       journeyStarted = false;
       bigGiftOpened = false;
       finalGiftOpened = false;
@@ -546,9 +542,9 @@
         giftBoxBig.style.display = "";
       }
       if (bigGiftHint) bigGiftHint.style.display = "";
-      if (giftBoxFinal) {
-        giftBoxFinal.classList.remove("opening");
-        giftBoxFinal.style.display = "";
+      if (finalHeart) {
+        finalHeart.classList.remove("opening");
+        finalHeart.style.display = "";
       }
       if (finalGiftHint) finalGiftHint.style.display = "";
       if (finalReveal) finalReveal.hidden = true;
