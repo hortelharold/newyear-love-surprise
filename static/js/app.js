@@ -1,5 +1,6 @@
 /* =====================================================
-   OUR LITTLE LOVE STORY — MAIN LOGIC (v9)
+   OUR LITTLE LOVE STORY — MAIN LOGIC (v12 FINAL)
+   Cross-platform download: Android + iPhone + Desktop
 ===================================================== */
 (function () {
   "use strict";
@@ -472,13 +473,23 @@
   }
 
   // =====================================================
-  // =====================================================
-  // =====================================================
   // CERTIFICATE DOWNLOAD — PHOTO + PDF
+  // Android + iPhone + Desktop cross-platform
   // =====================================================
   var downloadBtn = document.getElementById("downloadCert");
   var downloadPdfBtn = document.getElementById("downloadCertPdf");
   var downloadHint = document.getElementById("downloadHint");
+
+  function isIOS() {
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+  function isAndroid() {
+    return /Android/i.test(navigator.userAgent);
+  }
+  function isMobileDevice() {
+    return isIOS() || isAndroid();
+  }
 
   function generateCertificateCanvas() {
     return new Promise(function (resolve, reject) {
@@ -489,12 +500,21 @@
       }
       window.html2canvas(certEl, {
         backgroundColor: "#fff9fb",
-        scale: 3,
+        scale: 2,
         useCORS: true,
         allowTaint: true,
       }).then(function (canvas) { resolve(canvas); })
         .catch(reject);
     });
+  }
+
+  function dataURLToBlob(dataURL) {
+    var parts = dataURL.split(",");
+    var mime = parts[0].match(/:(.*?);/)[1];
+    var bin = atob(parts[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
   }
 
   function showPreviewImage(dataURL) {
@@ -513,55 +533,57 @@
     img.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
-  function dataURLToBlob(dataURL) {
-    var parts = dataURL.split(",");
-    var mime = parts[0].match(/:(.*?);/)[1];
-    var bin = atob(parts[1]);
-    var arr = new Uint8Array(bin.length);
-    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    return new Blob([arr], { type: mime });
+  function triggerDownload(dataOrBlob, filename) {
+    var url = (dataOrBlob instanceof Blob)
+      ? URL.createObjectURL(dataOrBlob)
+      : dataOrBlob;
+
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.rel = "noopener";
+    link.style.display = "none";
+    document.body.appendChild(link);
+
+    try {
+      var evt = new MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        view: window,
+      });
+      link.dispatchEvent(evt);
+    } catch (_) {
+      try { link.click(); } catch (_) {}
+    }
+
+    setTimeout(function () {
+      if (link.parentNode) link.parentNode.removeChild(link);
+      if (dataOrBlob instanceof Blob) {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }
+    }, 300);
   }
 
-  function isMobileDevice() {
-    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  }
-
-  function tryShareFile(blob, filename, mimeType, hintText) {
-    if (!isMobileDevice() || !navigator.canShare) return false;
+  function tryShareFileIOS(blob, filename, mimeType, successHint) {
+    if (!isIOS() || !navigator.canShare) return false;
     try {
       var file = new File([blob], filename, { type: mimeType });
       if (navigator.canShare({ files: [file] })) {
         navigator.share({
           files: [file],
           title: filename,
-          text: "Our Certificate of Love ❤️",
         }).then(function () {
-          if (downloadHint) downloadHint.textContent = hintText + " 💕";
+          if (downloadHint) downloadHint.textContent = successHint;
         }).catch(function () {
           if (downloadHint) {
             downloadHint.textContent =
-              "Long-press the image above and tap 'Download image'. 💕";
+              "Long-press the image above and tap 'Save Image'. 💕";
           }
         });
         return true;
       }
     } catch (_) {}
     return false;
-  }
-
-  function triggerDownload(dataOrBlob, filename) {
-    var url = (dataOrBlob instanceof Blob)
-      ? URL.createObjectURL(dataOrBlob)
-      : dataOrBlob;
-    var link = document.createElement("a");
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    if (dataOrBlob instanceof Blob) {
-      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
-    }
   }
 
   // ---------- PHOTO (PNG) DOWNLOAD ----------
@@ -572,27 +594,28 @@
 
       generateCertificateCanvas().then(function (canvas) {
         var dataURL = canvas.toDataURL("image/png");
-        showPreviewImage(dataURL);
-
         var blob = dataURLToBlob(dataURL);
 
-        // Mobile → Share sheet first
-        if (tryShareFile(blob, "Our_Certificate_of_Love.png", "image/png",
-                         "Shared! You can also long-press the image above to save")) {
+        showPreviewImage(dataURL);
+
+        if (tryShareFileIOS(blob, "Our_Certificate_of_Love.png", "image/png",
+                            "Saved! Or long-press the image above to save again 💕")) {
           return;
         }
 
-        // Standard download
-        try {
-          triggerDownload(blob, "Our_Certificate_of_Love.png");
-        } catch (_) {
-          try { triggerDownload(dataURL, "Our_Certificate_of_Love.png"); } catch (_) {}
-        }
+        triggerDownload(blob, "Our_Certificate_of_Love.png");
 
         if (downloadHint) {
-          downloadHint.textContent = isMobileDevice()
-            ? "If nothing saved, long-press the image above and tap 'Download image'. 💕"
-            : "Photo saved as Our_Certificate_of_Love.png 💕";
+          if (isAndroid()) {
+            downloadHint.textContent =
+              "Saved to Downloads 📁 — open Files app to view. Or long-press the image above to save to Photos. 💕";
+          } else if (isIOS()) {
+            downloadHint.textContent =
+              "Long-press the image above → Save Image. 💕";
+          } else {
+            downloadHint.textContent =
+              "Saved as Our_Certificate_of_Love.png 💕";
+          }
         }
       }).catch(function (err) {
         console.warn("Certificate photo error:", err);
@@ -622,7 +645,6 @@
         var dataURL = canvas.toDataURL("image/png");
         var jsPDF = window.jspdf.jsPDF;
 
-        // Fit image to A4 portrait
         var pdf = new jsPDF({
           orientation: "portrait",
           unit: "mm",
@@ -647,28 +669,26 @@
         var y = (pageH - finalH) / 2;
 
         pdf.addImage(dataURL, "PNG", x, y, finalW, finalH);
-
         var blob = pdf.output("blob");
 
-        // Mobile → Share sheet first
-        if (tryShareFile(blob, "Our_Certificate_of_Love.pdf", "application/pdf",
-                         "PDF shared! Pick Files or Drive to save")) {
+        if (tryShareFileIOS(blob, "Our_Certificate_of_Love.pdf", "application/pdf",
+                            "Saved! Pick Files to save the PDF 💕")) {
           return;
         }
 
-        // Standard download
-        try {
-          triggerDownload(blob, "Our_Certificate_of_Love.pdf");
-        } catch (_) {
-          // Fallback — open PDF in new tab
-          var url = URL.createObjectURL(blob);
-          window.open(url, "_blank");
-        }
+        triggerDownload(blob, "Our_Certificate_of_Love.pdf");
 
         if (downloadHint) {
-          downloadHint.textContent = isMobileDevice()
-            ? "If nothing saved, tap the share icon and choose 'Save to Files'. 💕"
-            : "PDF saved as Our_Certificate_of_Love.pdf 💕";
+          if (isAndroid()) {
+            downloadHint.textContent =
+              "Saved to Downloads 📁 — open Files app to view the PDF. 💕";
+          } else if (isIOS()) {
+            downloadHint.textContent =
+              "If nothing saved, tap share icon → Save to Files. 💕";
+          } else {
+            downloadHint.textContent =
+              "Saved as Our_Certificate_of_Love.pdf 💕";
+          }
         }
       }).catch(function (err) {
         console.warn("Certificate PDF error:", err);
@@ -679,7 +699,8 @@
       });
     });
   }
-    // ---------- EXIT CERTIFICATE ----------
+
+  // ---------- EXIT CERTIFICATE ----------
   var exitCertBtn = document.getElementById("exitCert");
   if (exitCertBtn) {
     exitCertBtn.addEventListener("click", function () {
