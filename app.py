@@ -46,6 +46,11 @@ def init_db():
         conn.commit()
 
 
+# ✅ Run init_db() at import time so tables exist when started via Gunicorn.
+# This is critical — `if __name__ == "__main__"` never runs under gunicorn.
+init_db()
+
+
 # ---------------- ADMIN AUTH ----------------
 def login_required(f):
     @wraps(f)
@@ -199,6 +204,5 @@ def admin_delete(jid):
 
 
 if __name__ == "__main__":
-    init_db()
     port = int(os.environ.get("PORT", 5000))
     app.run(debug=False, host="0.0.0.0", port=port)
