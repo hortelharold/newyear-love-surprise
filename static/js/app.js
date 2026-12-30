@@ -473,9 +473,11 @@
 
   // =====================================================
   // =====================================================
-  // CERTIFICATE DOWNLOAD
+  // =====================================================
+  // CERTIFICATE DOWNLOAD — PHOTO + PDF
   // =====================================================
   var downloadBtn = document.getElementById("downloadCert");
+  var downloadPdfBtn = document.getElementById("downloadCertPdf");
   var downloadHint = document.getElementById("downloadHint");
 
   function generateCertificateCanvas() {
@@ -520,68 +522,80 @@
     return new Blob([arr], { type: mime });
   }
 
+  function isMobileDevice() {
+    return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  function tryShareFile(blob, filename, mimeType, hintText) {
+    if (!isMobileDevice() || !navigator.canShare) return false;
+    try {
+      var file = new File([blob], filename, { type: mimeType });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({
+          files: [file],
+          title: filename,
+          text: "Our Certificate of Love ❤️",
+        }).then(function () {
+          if (downloadHint) downloadHint.textContent = hintText + " 💕";
+        }).catch(function () {
+          if (downloadHint) {
+            downloadHint.textContent =
+              "Long-press the image above and tap 'Download image'. 💕";
+          }
+        });
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function triggerDownload(dataOrBlob, filename) {
+    var url = (dataOrBlob instanceof Blob)
+      ? URL.createObjectURL(dataOrBlob)
+      : dataOrBlob;
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    if (dataOrBlob instanceof Blob) {
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    }
+  }
+
+  // ---------- PHOTO (PNG) DOWNLOAD ----------
   if (downloadBtn) {
     downloadBtn.addEventListener("click", function () {
       playPop(700);
-      if (downloadHint) downloadHint.textContent = "Generating your certificate... 💕";
+      if (downloadHint) downloadHint.textContent = "Generating your photo... 💕";
 
       generateCertificateCanvas().then(function (canvas) {
         var dataURL = canvas.toDataURL("image/png");
-        var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-        // Always show the inline preview so mobile users can save it manually
         showPreviewImage(dataURL);
 
-        // Try Web Share API first (works great on mobile — saves to Photos or Shares)
-        if (isMobile && navigator.canShare) {
-          try {
-            var blob = dataURLToBlob(dataURL);
-            var file = new File([blob], "Our_Certificate_of_Love.png", { type: "image/png" });
-            if (navigator.canShare({ files: [file] })) {
-              navigator.share({
-                files: [file],
-                title: "Our Certificate of Love",
-                text: "Our Certificate of Love ❤️",
-              }).then(function () {
-                if (downloadHint) {
-                  downloadHint.textContent =
-                    "Shared! You can also long-press the image above to save it. 💕";
-                }
-              }).catch(function () {
-                // user cancelled or share failed — fall through to normal save
-                if (downloadHint) {
-                  downloadHint.textContent =
-                    "Long-press the image above and tap 'Download image' to save. 💕";
-                }
-              });
-              return;
-            }
-          } catch (_) {}
+        var blob = dataURLToBlob(dataURL);
+
+        // Mobile → Share sheet first
+        if (tryShareFile(blob, "Our_Certificate_of_Love.png", "image/png",
+                         "Shared! You can also long-press the image above to save")) {
+          return;
         }
 
-        // Standard download attempt
+        // Standard download
         try {
-          var link = document.createElement("a");
-          link.href = dataURL;
-          link.download = "Our_Certificate_of_Love.png";
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-        } catch (_) {}
+          triggerDownload(blob, "Our_Certificate_of_Love.png");
+        } catch (_) {
+          try { triggerDownload(dataURL, "Our_Certificate_of_Love.png"); } catch (_) {}
+        }
 
-        if (isMobile) {
-          if (downloadHint) {
-            downloadHint.textContent =
-              "If nothing downloaded, long-press the image above and tap 'Download image' or 'Save image'. 💕";
-          }
-        } else {
-          if (downloadHint) {
-            downloadHint.textContent =
-              "Certificate saved as Our_Certificate_of_Love.png 💕";
-          }
+        if (downloadHint) {
+          downloadHint.textContent = isMobileDevice()
+            ? "If nothing saved, long-press the image above and tap 'Download image'. 💕"
+            : "Photo saved as Our_Certificate_of_Love.png 💕";
         }
       }).catch(function (err) {
-        console.warn("Certificate generation error:", err);
+        console.warn("Certificate photo error:", err);
         if (downloadHint) {
           downloadHint.textContent =
             "Couldn't generate image — take a screenshot instead. ❤️";
@@ -589,7 +603,83 @@
       });
     });
   }
-  // ---------- EXIT CERTIFICATE ----------
+
+  // ---------- PDF DOWNLOAD ----------
+  if (downloadPdfBtn) {
+    downloadPdfBtn.addEventListener("click", function () {
+      playPop(720);
+      if (downloadHint) downloadHint.textContent = "Generating your PDF... 💕";
+
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        if (downloadHint) {
+          downloadHint.textContent =
+            "PDF library not loaded. Try reloading the page.";
+        }
+        return;
+      }
+
+      generateCertificateCanvas().then(function (canvas) {
+        var dataURL = canvas.toDataURL("image/png");
+        var jsPDF = window.jspdf.jsPDF;
+
+        // Fit image to A4 portrait
+        var pdf = new jsPDF({
+          orientation: "portrait",
+          unit: "mm",
+          format: "a4",
+        });
+        var pageW = pdf.internal.pageSize.getWidth();
+        var pageH = pdf.internal.pageSize.getHeight();
+        var imgW = canvas.width;
+        var imgH = canvas.height;
+        var ratio = imgW / imgH;
+
+        var margin = 8;
+        var maxW = pageW - margin * 2;
+        var maxH = pageH - margin * 2;
+        var finalW = maxW;
+        var finalH = finalW / ratio;
+        if (finalH > maxH) {
+          finalH = maxH;
+          finalW = finalH * ratio;
+        }
+        var x = (pageW - finalW) / 2;
+        var y = (pageH - finalH) / 2;
+
+        pdf.addImage(dataURL, "PNG", x, y, finalW, finalH);
+
+        var blob = pdf.output("blob");
+
+        // Mobile → Share sheet first
+        if (tryShareFile(blob, "Our_Certificate_of_Love.pdf", "application/pdf",
+                         "PDF shared! Pick Files or Drive to save")) {
+          return;
+        }
+
+        // Standard download
+        try {
+          triggerDownload(blob, "Our_Certificate_of_Love.pdf");
+        } catch (_) {
+          // Fallback — open PDF in new tab
+          var url = URL.createObjectURL(blob);
+          window.open(url, "_blank");
+        }
+
+        if (downloadHint) {
+          downloadHint.textContent = isMobileDevice()
+            ? "If nothing saved, tap the share icon and choose 'Save to Files'. 💕"
+            : "PDF saved as Our_Certificate_of_Love.pdf 💕";
+        }
+      }).catch(function (err) {
+        console.warn("Certificate PDF error:", err);
+        if (downloadHint) {
+          downloadHint.textContent =
+            "Couldn't generate PDF — use the Photo download instead. ❤️";
+        }
+      });
+    });
+  }
+    // ---------- EXIT CERTIFICATE ----------
   var exitCertBtn = document.getElementById("exitCert");
   if (exitCertBtn) {
     exitCertBtn.addEventListener("click", function () {

@@ -239,9 +239,10 @@
     </div>
 
     <div class="cert-actions">
-      <button class="btn" id="downloadCert">DOWNLOAD OUR CERTIFICATE ❤️</button>
+      <button class="btn" id="downloadCert">DOWNLOAD AS PHOTO 📸</button>
+      <button class="btn" id="downloadCertPdf">DOWNLOAD AS PDF 📄</button>
       <button class="btn ghost" id="exitCert">EXIT 🚪</button>
-    </div>
+    </div>    
     <p class="cert-hint" id="downloadHint"></p>
   </div>
 </section>
@@ -252,7 +253,8 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=11"></script>
 <script src="{{ url_for('static', filename='js/fireworks.js') }}"></script>
-<script src="{{ url_for('static', filename='js/app.js') }}?v=9"></script>
-</body>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=10"></script></body>
 </html>
