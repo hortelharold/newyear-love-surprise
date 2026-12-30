@@ -472,18 +472,17 @@
   }
 
   // =====================================================
+  // =====================================================
   // CERTIFICATE DOWNLOAD
   // =====================================================
   var downloadBtn = document.getElementById("downloadCert");
   var downloadHint = document.getElementById("downloadHint");
 
-  if (downloadBtn) {
-    downloadBtn.addEventListener("click", function () {
-      playPop(700);
-      if (downloadHint) downloadHint.textContent = "Generating your certificate... 💕";
+  function generateCertificateCanvas() {
+    return new Promise(function (resolve, reject) {
       var certEl = document.getElementById("certificate");
       if (!certEl || !window.html2canvas) {
-        if (downloadHint) downloadHint.textContent = "Download not available right now.";
+        reject(new Error("html2canvas unavailable"));
         return;
       }
       window.html2canvas(certEl, {
@@ -491,32 +490,98 @@
         scale: 3,
         useCORS: true,
         allowTaint: true,
-      }).then(function (canvas) {
+      }).then(function (canvas) { resolve(canvas); })
+        .catch(reject);
+    });
+  }
+
+  function showPreviewImage(dataURL) {
+    var scene = document.getElementById("pageCertificate");
+    if (!scene) return;
+    var old = scene.querySelector("img.cert-preview");
+    if (old) old.remove();
+    var img = document.createElement("img");
+    img.src = dataURL;
+    img.alt = "Our Certificate of Love";
+    img.style.cssText =
+      "display:block;margin:14px auto;max-width:100%;border-radius:12px;" +
+      "box-shadow:0 10px 30px rgba(0,0,0,.5);";
+    img.classList.add("cert-preview");
+    scene.appendChild(img);
+    img.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function dataURLToBlob(dataURL) {
+    var parts = dataURL.split(",");
+    var mime = parts[0].match(/:(.*?);/)[1];
+    var bin = atob(parts[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", function () {
+      playPop(700);
+      if (downloadHint) downloadHint.textContent = "Generating your certificate... 💕";
+
+      generateCertificateCanvas().then(function (canvas) {
         var dataURL = canvas.toDataURL("image/png");
-        var link = document.createElement("a");
-        link.href = dataURL;
-        link.download = "Our_Certificate_of_Love.png";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        if (downloadHint) {
-          downloadHint.textContent =
-            "If nothing downloaded, long-press the image below to save it. 💕";
+        var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        // Always show the inline preview so mobile users can save it manually
+        showPreviewImage(dataURL);
+
+        // Try Web Share API first (works great on mobile — saves to Photos or Shares)
+        if (isMobile && navigator.canShare) {
+          try {
+            var blob = dataURLToBlob(dataURL);
+            var file = new File([blob], "Our_Certificate_of_Love.png", { type: "image/png" });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({
+                files: [file],
+                title: "Our Certificate of Love",
+                text: "Our Certificate of Love ❤️",
+              }).then(function () {
+                if (downloadHint) {
+                  downloadHint.textContent =
+                    "Shared! You can also long-press the image above to save it. 💕";
+                }
+              }).catch(function () {
+                // user cancelled or share failed — fall through to normal save
+                if (downloadHint) {
+                  downloadHint.textContent =
+                    "Long-press the image above and tap 'Download image' to save. 💕";
+                }
+              });
+              return;
+            }
+          } catch (_) {}
         }
-        var img = document.createElement("img");
-        img.src = dataURL;
-        img.alt = "Our Certificate of Love";
-        img.style.cssText =
-          "display:block;margin:14px auto;max-width:100%;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);";
-        var scene = document.getElementById("pageCertificate");
-        if (scene) {
-          var old = scene.querySelector("img.cert-preview");
-          if (old) old.remove();
-          img.classList.add("cert-preview");
-          scene.appendChild(img);
+
+        // Standard download attempt
+        try {
+          var link = document.createElement("a");
+          link.href = dataURL;
+          link.download = "Our_Certificate_of_Love.png";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        } catch (_) {}
+
+        if (isMobile) {
+          if (downloadHint) {
+            downloadHint.textContent =
+              "If nothing downloaded, long-press the image above and tap 'Download image' or 'Save image'. 💕";
+          }
+        } else {
+          if (downloadHint) {
+            downloadHint.textContent =
+              "Certificate saved as Our_Certificate_of_Love.png 💕";
+          }
         }
       }).catch(function (err) {
-        console.warn("html2canvas error:", err);
+        console.warn("Certificate generation error:", err);
         if (downloadHint) {
           downloadHint.textContent =
             "Couldn't generate image — take a screenshot instead. ❤️";
@@ -524,7 +589,6 @@
       });
     });
   }
-
   // ---------- EXIT CERTIFICATE ----------
   var exitCertBtn = document.getElementById("exitCert");
   if (exitCertBtn) {
