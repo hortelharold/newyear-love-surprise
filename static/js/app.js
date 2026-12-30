@@ -160,7 +160,7 @@
   // =====================================================
   // PAGE 1: FIRST GIFT → LETTER
   // =====================================================
-  var letterText = "Before this new year begins, I just want you to know how special you are to me. Meeting you was unexpected, and I am grateful for the chance to know you. I have a few questions for you — I hope you'll answer honestly. ❤️";
+  var letterText = "Hi? HAHAHA, Do i know you? HAHAHA, Who are you? HAHAHA, By the way bebe, I know that you been waiting for my surprise or I'm just the one thinking of it, HAHAHA, (I dont care HAHAHA). This is the final HAHAHA, I didn't really expect that I will meet you, you know HAHAHA (sorry for my english, nag english lang ko para morag choy ba HAHAHA), you know I hardly to have a feelings for someone kay manhid man ko gd HAHAHA pero you know I just really can't believe that I'm going to be fall to you HAHAHA, I don't know why? It's just something that keeping in my mind that you have something special (special child HAHAHA) in my heart, you know I just keep missing you even that we only meet at once HAHAHA, i don't even know why HAHAHA. Basta mao nato HAHAHA. ❤️";
 
   var giftBox1 = document.getElementById("giftBox1");
   var typedEl = document.getElementById("typedLetter");
