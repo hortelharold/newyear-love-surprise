@@ -1014,3 +1014,33 @@ p {
   position: relative !important;
   z-index: 50 !important;
 }
+/* Force final gift always visible on mobile */
+#pageFinal .gift-box,
+#pageFinal .gift-box.big {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 50 !important;
+  width: 200px !important;
+  height: 200px !important;
+  margin: 20px auto !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+#pageFinal .click-hint {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 50 !important;
+}
+
+@media (max-width: 640px) {
+  #pageFinal .gift-box,
+  #pageFinal .gift-box.big {
+    width: 160px !important;
+    height: 160px !important;
+  }
+}
