@@ -1,5 +1,5 @@
 /* =====================================================
-   OUR LITTLE LOVE STORY — MAIN LOGIC (v8 FINAL)
+   OUR LITTLE LOVE STORY — MAIN LOGIC (v9)
 ===================================================== */
 (function () {
   "use strict";
@@ -371,7 +371,6 @@
       }, 1000);
     });
 
-    // Touch fallback for mobile
     finalHeart.addEventListener("touchstart", function (e) {
       e.preventDefault();
       finalHeart.click();
