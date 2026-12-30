@@ -1044,3 +1044,55 @@ p {
     height: 160px !important;
   }
 }
+/* =====================================================
+   FINAL HEART (replaces final gift box)
+===================================================== */
+.final-heart {
+  position:relative;
+  width:200px;
+  height:200px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  margin:20px auto;
+  animation:heartBeat 1.4s ease-in-out infinite;
+  transition:transform .3s;
+  z-index:10;
+}
+.final-heart:hover { transform:scale(1.08); }
+.final-heart.opening {
+  animation:heartBurst 0.9s cubic-bezier(.34,1.56,.64,1) forwards;
+}
+.final-heart-emoji {
+  font-size:9rem;
+  line-height:1;
+  filter:drop-shadow(0 10px 30px rgba(255,60,120,.65));
+  z-index:2;
+  position:relative;
+}
+.final-heart-glow {
+  position:absolute;
+  inset:-30%;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,92,156,.45), rgba(245,200,118,.2) 40%, transparent 70%);
+  animation:pulseGlow 2.5s ease-in-out infinite;
+  z-index:1;
+  pointer-events:none;
+}
+@keyframes heartBeat {
+  0%,100% { transform:scale(1); }
+  15%     { transform:scale(1.15); }
+  30%     { transform:scale(1); }
+  45%     { transform:scale(1.15); }
+  60%     { transform:scale(1); }
+}
+@keyframes heartBurst {
+  0%   { transform:scale(1) rotate(0); opacity:1; }
+  40%  { transform:scale(1.6) rotate(-10deg); opacity:1; }
+  100% { transform:scale(2.4) rotate(15deg); opacity:0; }
+}
+@media (max-width: 640px) {
+  .final-heart { width:160px; height:160px; }
+  .final-heart-emoji { font-size:7rem; }
+}
