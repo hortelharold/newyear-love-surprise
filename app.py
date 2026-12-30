@@ -13,7 +13,7 @@ APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.environ.get("DB_PATH", os.path.join(APP_DIR, "database.db"))
 
 # 👉 CHANGE THIS PASSWORD BEFORE DEPLOYING
-ADMIN_PASSWORD = "ChangeMe123!"
+ADMIN_PASSWORD = "bebe"
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 
 app = Flask(__name__)
