@@ -177,3 +177,34 @@ h1, h2 { font-family:'Great Vibes', cursive; }
   .admin-container { padding:18px 14px; }
   .responses-grid { grid-template-columns:1fr; }
 }
+
+/* v3 additions */
+.answer-row { margin:6px 0; color:#f4e9ff; font-size:.92rem; }
+.answer-row strong { color:#ffd6e7; display:inline-block; min-width:180px; }
+.answer-block { margin-top:12px; }
+.answer-label {
+  font-size:.72rem;
+  color:#ffb3c6;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:4px;
+}
+.answer-value {
+  color:#fff;
+  font-size:.95rem;
+  font-weight:500;
+  padding:6px 10px;
+  background:rgba(0,0,0,.25);
+  border-left:3px solid #ff7eb3;
+  border-radius:6px;
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.answer-value small { color:#c9b8e8; font-weight:400; }
+.timeline {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  font-size:.8rem;
+  color:#c9b8e8;
+}
