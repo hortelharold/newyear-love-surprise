@@ -1,52 +1,58 @@
 /* =====================================================
-   A NEW YEAR'S LOVE SURPRISE — MAIN APP LOGIC (FINAL)
+   OUR LITTLE LOVE STORY — MAIN LOGIC (v4 FIXED)
 ===================================================== */
 (function () {
   "use strict";
 
-  // ---------- SCENE MANAGEMENT ----------
+  // ---------- SCENES ----------
   const scenes = {
-    page1:       document.getElementById("page1"),
-    page2:       document.getElementById("page2"),
-    page3:       document.getElementById("page3"),
-    page4:       document.getElementById("page4"),
-    page5:       document.getElementById("page5"),
-    pageFinal:   document.getElementById("pageFinal"),
-    pageSuccess: document.getElementById("pageSuccess"),
+    page1:           document.getElementById("page1"),
+    pageLetter:      document.getElementById("pageLetter"),
+    pageLove:        document.getElementById("pageLove"),
+    pageLegit:       document.getElementById("pageLegit"),
+    pageWhy:         document.getElementById("pageWhy"),
+    pageAnnounce:    document.getElementById("pageAnnounce"),
+    pageBigGift:     document.getElementById("pageBigGift"),
+    pagePersonal:    document.getElementById("pagePersonal"),
+    pageFinal:       document.getElementById("pageFinal"),
+    pageCertificate: document.getElementById("pageCertificate"),
   };
 
   function showScene(id) {
-    Object.values(scenes).forEach((s) => s && s.classList.remove("active"));
+    Object.values(scenes).forEach(function (s) {
+      if (s) s.classList.remove("active");
+    });
     if (scenes[id]) scenes[id].classList.add("active");
+    window.scrollTo(0, 0);
   }
 
-  function withLoading(callback, delay = 700) {
-    const overlay = document.getElementById("loadingOverlay");
+  function withLoading(callback, delay) {
+    delay = delay || 500;
+    var overlay = document.getElementById("loadingOverlay");
     if (!overlay) { callback(); return; }
     overlay.classList.add("show");
-    setTimeout(() => {
+    setTimeout(function () {
       callback();
       overlay.classList.remove("show");
     }, delay);
   }
 
-  // ---------- MUSIC & SFX ----------
-  const bgMusic = document.getElementById("bgMusic");
-  const musicBtn = document.getElementById("musicToggle");
-  const soundBtn = document.getElementById("soundToggle");
-  let musicOn = false;
-  let sfxOn = true;
+  // ---------- MUSIC ----------
+  var bgMusic = document.getElementById("bgMusic");
+  var musicBtn = document.getElementById("musicToggle");
+  var volumeSlider = document.getElementById("musicVolume");
+  var musicOn = false;
 
   function startMusic() {
-    if (musicOn) return;
-    bgMusic.volume = 0.5;
-    const p = bgMusic.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
+    if (musicOn || !bgMusic) return;
+    bgMusic.volume = (volumeSlider ? volumeSlider.value : 50) / 100;
+    var p = bgMusic.play();
+    if (p && p.then) {
+      p.then(function () {
         musicOn = true;
         if (musicBtn) musicBtn.textContent = "🎵 Music";
-      }).catch((err) => {
-        console.warn("Music play failed:", err.name, err.message);
+      }).catch(function (err) {
+        console.warn("Music play failed:", err && err.name);
       });
     } else {
       musicOn = true;
@@ -55,38 +61,35 @@
   }
 
   function stopMusic() {
-    bgMusic.pause();
+    if (bgMusic) bgMusic.pause();
     musicOn = false;
     if (musicBtn) musicBtn.textContent = "🔇 Music";
   }
 
   if (musicBtn) {
     musicBtn.addEventListener("click", function () {
-      if (musicOn) stopMusic();
-      else startMusic();
+      if (musicOn) stopMusic(); else startMusic();
     });
   }
 
-  if (soundBtn) {
-    soundBtn.addEventListener("click", function () {
-      sfxOn = !sfxOn;
-      soundBtn.textContent = sfxOn ? "🔊 SFX" : "🔕 SFX";
+  if (volumeSlider) {
+    volumeSlider.addEventListener("input", function () {
+      if (bgMusic) bgMusic.volume = volumeSlider.value / 100;
     });
   }
 
-  // ---------- SFX (WebAudio pop) ----------
-  let audioCtx = null;
+  // ---------- SFX POP ----------
+  var audioCtx = null;
   function playPop(freq) {
-    if (!sfxOn) return;
     freq = freq || 660;
     try {
       if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
+        var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         audioCtx = new AC();
       }
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
       o.type = "sine";
       o.frequency.setValueAtTime(freq, audioCtx.currentTime);
       o.frequency.exponentialRampToValueAtTime(freq * 1.8, audioCtx.currentTime + 0.12);
@@ -98,85 +101,104 @@
     } catch (_) {}
   }
 
-  // ---------- FLOATING HEARTS ----------
-  const heartsLayer = document.getElementById("hearts-layer");
-  const heartEmojis = ["❤️", "💖", "💗", "💕", "💘", "💝", "✨", "⭐"];
-  function spawnAmbientHeart() {
+  // ---------- AMBIENT HEARTS ----------
+  var heartsLayer = document.getElementById("hearts-layer");
+  var heartEmojis = ["❤️", "💖", "💗", "💕", "💘", "💝", "✨", "⭐"];
+  function spawnHeart() {
     if (!heartsLayer) return;
-    const el = document.createElement("div");
+    var el = document.createElement("div");
     el.className = "floating-heart";
     el.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
     el.style.left = Math.random() * 100 + "vw";
-    el.style.fontSize = (16 + Math.random() * 26) + "px";
+    el.style.fontSize = (16 + Math.random() * 24) + "px";
     el.style.animationDuration = (6 + Math.random() * 6) + "s";
     heartsLayer.appendChild(el);
-    setTimeout(() => el.remove(), 13000);
+    setTimeout(function () { el.remove(); }, 13000);
   }
-  setInterval(spawnAmbientHeart, 650);
-  for (let i = 0; i < 12; i++) setTimeout(spawnAmbientHeart, i * 200);
+  setInterval(spawnHeart, 700);
+  for (var hi = 0; hi < 10; hi++) setTimeout(spawnHeart, hi * 200);
 
-  // ---------- CURSOR HEART TRAIL ----------
-  const cursorLayer = document.getElementById("cursor-heart-layer");
-  let lastCursorTime = 0;
+  // ---------- CURSOR TRAIL ----------
+  var cursorLayer = document.getElementById("cursor-heart-layer");
+  var lastCursor = 0;
   document.addEventListener("mousemove", function (e) {
     if (!cursorLayer) return;
-    const now = Date.now();
-    if (now - lastCursorTime < 70) return;
-    lastCursorTime = now;
-    const el = document.createElement("span");
+    var now = Date.now();
+    if (now - lastCursor < 80) return;
+    lastCursor = now;
+    var el = document.createElement("span");
     el.className = "cursor-heart";
     el.textContent = "❤";
     el.style.left = e.clientX + "px";
     el.style.top = e.clientY + "px";
     cursorLayer.appendChild(el);
-    setTimeout(() => el.remove(), 1000);
+    setTimeout(function () { el.remove(); }, 1000);
   });
 
-  // ---------- PAGE 1: GIFT ----------
-  const giftBox1 = document.getElementById("giftBox1");
+  // ---------- API HELPERS ----------
+  var journeyStarted = false;
+  function ensureJourney() {
+    if (journeyStarted) return Promise.resolve();
+    journeyStarted = true;
+    return fetch("/api/session/start", { method: "POST" })
+      .then(function (r) { return r.json(); })
+      .catch(function () {});
+  }
+
+  function apiSave(path, payload) {
+    return fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+    }).catch(function () {});
+  }
+
+  // =====================================================
+  // PAGE 1: FIRST GIFT  →  LETTER
+  // =====================================================
+  var letterText = "Before this new year begins, I just want you to know how special you are to me. Meeting you was unexpected, and I am grateful for the chance to know you. I have a few questions for you — I hope you'll answer honestly. ❤️";
+
+  var giftBox1 = document.getElementById("giftBox1");
+  var typedEl = document.getElementById("typedLetter");
+  var typedStarted = false;
+
+  function fillLetter() {
+    if (typedStarted) return;
+    typedStarted = true;
+    if (typedEl) typedEl.textContent = letterText;
+  }
+
   if (giftBox1) {
     giftBox1.addEventListener("click", function () {
       playPop(720);
-      startMusic();               // 🎵 music starts on first user gesture
+      startMusic();
+      ensureJourney();
       giftBox1.classList.add("opening");
-      if (window.NYLS) window.NYLS.dropConfetti(120);
-      if (window.NYLS) window.NYLS.startFireworks(1500);
+      if (window.NYLS) {
+        window.NYLS.dropConfetti(140);
+        window.NYLS.startFireworks(1500);
+      }
       setTimeout(function () {
-        withLoading(function () { showScene("page2"); }, 900);
-      }, 900);
+        withLoading(function () {
+          fillLetter();
+          showScene("pageLetter");
+        }, 800);
+      }, 800);
     });
   }
 
-  // ---------- PAGE 2 → PAGE 3 ----------
-  const toPage3Btn = document.getElementById("toPage3");
-  if (toPage3Btn) {
-    toPage3Btn.addEventListener("click", function () {
-      playPop(560);
-      withLoading(function () { showScene("page3"); }, 700);
-    });
-  }
-
-  // ---------- SHRINKING "NO" BUTTON ----------
+  // =====================================================
+  // PAGE 2: DO YOU LOVE ME?
+  // =====================================================
   function attachShrink(btn, yesBtn, reactionEl, yesCallback) {
     if (!btn || !yesBtn) return;
-    let scale = 1;
-    const shrink = function (e) {
+    var scale = 1;
+    var shrink = function (e) {
       if (e) e.preventDefault();
       scale *= 0.78;
       btn.style.transform = "scale(" + scale + ")";
       btn.style.opacity = Math.max(0, scale);
       playPop(300);
-      const msgs = [
-        "Are you sure? 🥺",
-        "Please think again...",
-        "The NO button is getting shy 😅",
-        "It's almost gone!",
-        "Bye bye NO button 👋",
-      ];
-      if (reactionEl) {
-        const idx = Math.min(msgs.length - 1, Math.floor(-Math.log(scale) * 1.3));
-        reactionEl.textContent = msgs[idx] || "";
-      }
       if (scale < 0.15) {
         btn.style.display = "none";
         if (reactionEl) reactionEl.textContent = "Aww, now only YES is left ❤️";
@@ -189,159 +211,307 @@
     yesBtn.addEventListener("click", yesCallback);
   }
 
-  // ---------- PAGE 3 ----------
-  const yes3 = document.getElementById("yes3");
-  const no3 = document.getElementById("no3");
-  const reaction3 = document.getElementById("reaction3");
+  var toPageLoveBtn = document.getElementById("toPageLove");
+  if (toPageLoveBtn) {
+    toPageLoveBtn.addEventListener("click", function () {
+      playPop(560);
+      withLoading(function () { showScene("pageLove"); }, 500);
+    });
+  }
 
-  attachShrink(no3, yes3, reaction3, function () {
+  var loveYes = document.getElementById("loveYes");
+  var loveNo = document.getElementById("loveNo");
+  var loveReaction = document.getElementById("loveReaction");
+
+  attachShrink(loveNo, loveYes, loveReaction, function () {
     playPop(880);
-    if (reaction3) reaction3.textContent = "I knew it! You're making me smile! ❤️";
-    if (window.NYLS) window.NYLS.startFireworks(1600);
-    if (window.NYLS) window.NYLS.dropConfetti(80);
+    if (loveReaction) loveReaction.textContent = "I knew it! You're making me smile! ❤️";
+    apiSave("/api/save/love", { answer: "YES" });
+    if (window.NYLS) {
+      window.NYLS.startFireworks(1600);
+      window.NYLS.dropConfetti(80);
+    }
     setTimeout(function () {
-      withLoading(function () { showScene("page4"); }, 1300);
+      withLoading(function () { showScene("pageLegit"); }, 1300);
     }, 1200);
   });
 
-  // ---------- PAGE 4 ----------
-  const yes4 = document.getElementById("yes4");
-  const no4 = document.getElementById("no4");
-  const reaction4 = document.getElementById("reaction4");
+  // =====================================================
+  // PAGE 3: LEGIT DYOD TO?
+  // =====================================================
+  var legitYes = document.getElementById("legitYes");
+  var legitNo = document.getElementById("legitNo");
+  var legitReaction = document.getElementById("legitReaction");
 
-  attachShrink(no4, yes4, reaction4, function () {
-    playPop(920);
-    if (reaction4) reaction4.textContent = "Okay! Let's see what's waiting for you! 🎆";
-    if (window.NYLS) {
-      window.NYLS.startFireworks(2500);
-      window.NYLS.dropConfetti(180);
-    }
-    setTimeout(function () {
-      withLoading(function () { showScene("page5"); }, 1400);
-    }, 1400);
-  });
-
-  // ---------- PAGE 5: BIG SURPRISE ----------
-  const giftBox5 = document.getElementById("giftBox5");
-  const openSurpriseBtn = document.getElementById("openSurpriseBtn");
-
-  if (openSurpriseBtn) {
-    openSurpriseBtn.addEventListener("click", function () {
-      playPop(760);
-      if (giftBox5) giftBox5.classList.add("opening");
+  if (legitYes) {
+    legitYes.addEventListener("click", function () {
+      playPop(920);
+      if (legitReaction) legitReaction.textContent = "AYYY! LEGIT JUD DIAY! HAHAHA ❤️";
+      apiSave("/api/save/legit", { answer: "YES" });
       if (window.NYLS) {
-        window.NYLS.startFireworks(3200);
-        window.NYLS.dropConfetti(220);
+        window.NYLS.startFireworks(2200);
+        window.NYLS.dropConfetti(140);
       }
       setTimeout(function () {
-        withLoading(function () { showScene("pageFinal"); }, 1200);
-      }, 1100);
+        withLoading(function () { showScene("pageWhy"); }, 1400);
+      }, 1300);
     });
   }
 
-  // ---------- FINAL YES BUTTONS ----------
-  const finalYes1 = document.getElementById("finalYes1");
-  const finalYes2 = document.getElementById("finalYes2");
-  let finalAnswered = false;
+  if (legitNo) {
+    legitNo.addEventListener("click", function () {
+      playPop(400);
+      if (legitReaction) legitReaction.textContent = "AYAW NA LANG KO I-ILAD HAHAHA! 😭";
+      apiSave("/api/save/legit", { answer: "ATIK" });
+      setTimeout(function () {
+        withLoading(function () {
+          journeyStarted = false;
+          showScene("page1");
+        }, 1400);
+      }, 1400);
+    });
+  }
 
-  function handleFinalYes(btn) {
-    if (finalAnswered) return;
-    finalAnswered = true;
-    playPop(980);
-    if (window.NYLS) {
-      window.NYLS.startFireworks(5000);
-      window.NYLS.dropConfetti(260);
+  // =====================================================
+  // PAGE 4: WHY DO YOU LOVE ME?
+  // =====================================================
+  var whyAnswer = document.getElementById("whyAnswer");
+  var whyNext = document.getElementById("whyNext");
+
+  if (whyAnswer) {
+    whyAnswer.addEventListener("input", function () {
+      whyAnswer.style.height = "auto";
+      whyAnswer.style.height = Math.max(140, whyAnswer.scrollHeight) + "px";
+    });
+  }
+
+  if (whyNext) {
+    whyNext.addEventListener("click", function () {
+      playPop(700);
+      var text = whyAnswer ? whyAnswer.value.trim() : "";
+      apiSave("/api/save/why", { text: text });
+      withLoading(function () { showScene("pageAnnounce"); }, 500);
+    });
+  }
+
+  // =====================================================
+  // PAGE 5: ANNOUNCE
+  // =====================================================
+  var toPageBigGiftBtn = document.getElementById("toPageBigGift");
+  if (toPageBigGiftBtn) {
+    toPageBigGiftBtn.addEventListener("click", function () {
+      playPop(760);
+      if (window.NYLS) window.NYLS.startFireworks(1600);
+      withLoading(function () { showScene("pageBigGift"); }, 600);
+    });
+  }
+
+  // =====================================================
+  // PAGE 6: BIG GIFT
+  // =====================================================
+  var giftBoxBig = document.getElementById("giftBoxBig");
+  var bigGiftHint = document.getElementById("bigGiftHint");
+  var bigGiftOpened = false;
+
+  if (giftBoxBig) {
+    giftBoxBig.addEventListener("click", function () {
+      if (bigGiftOpened) return;
+      bigGiftOpened = true;
+      playPop(820);
+      giftBoxBig.classList.add("opening");
+      if (bigGiftHint) bigGiftHint.style.display = "none";
+      if (window.NYLS) {
+        window.NYLS.startFireworks(3200);
+        window.NYLS.dropConfetti(240);
+      }
+      setTimeout(function () {
+        withLoading(function () { showScene("pagePersonal"); }, 1300);
+      }, 1300);
+    });
+  }
+
+  // =====================================================
+  // PAGE 6.5: PERSONAL LETTER → FINAL GIFT
+  // =====================================================
+  var toPageFinalBtn = document.getElementById("toPageFinal");
+  if (toPageFinalBtn) {
+    toPageFinalBtn.addEventListener("click", function () {
+      playPop(780);
+      withLoading(function () { showScene("pageFinal"); }, 600);
+    });
+  }
+
+  // =====================================================
+  // PAGE 7: FINAL GIFT + QUESTION
+  // =====================================================
+  var giftBoxFinal = document.getElementById("giftBoxFinal");
+  var finalGiftHint = document.getElementById("finalGiftHint");
+  var finalReveal = document.getElementById("finalReveal");
+  var finalGiftOpened = false;
+
+  if (giftBoxFinal) {
+    giftBoxFinal.addEventListener("click", function () {
+      if (finalGiftOpened) return;
+      finalGiftOpened = true;
+      playPop(900);
+      giftBoxFinal.classList.add("opening");
+      if (finalGiftHint) finalGiftHint.style.display = "none";
+      if (window.NYLS) {
+        window.NYLS.startFireworks(3500);
+        window.NYLS.dropConfetti(260);
+      }
+      setTimeout(function () {
+        if (finalReveal) finalReveal.hidden = false;
+        giftBoxFinal.style.display = "none";
+      }, 1000);
+    });
+  }
+
+  var finalNo = document.getElementById("finalNo");
+  var finalNotYet = document.getElementById("finalNotYet");
+  var finalYes = document.getElementById("finalYes");
+  var finalReaction = document.getElementById("finalReaction");
+
+  function resetExperience() {
+    journeyStarted = false;
+    bigGiftOpened = false;
+    finalGiftOpened = false;
+
+    if (giftBox1) giftBox1.classList.remove("opening");
+    if (giftBoxBig) {
+      giftBoxBig.classList.remove("opening");
+      giftBoxBig.style.display = "";
+    }
+    if (bigGiftHint) bigGiftHint.style.display = "";
+    if (giftBoxFinal) {
+      giftBoxFinal.classList.remove("opening");
+      giftBoxFinal.style.display = "";
+    }
+    if (finalGiftHint) finalGiftHint.style.display = "";
+    if (finalReveal) finalReveal.hidden = true;
+
+    if (loveReaction) loveReaction.textContent = "";
+    if (legitReaction) legitReaction.textContent = "";
+    if (finalReaction) finalReaction.textContent = "";
+
+    if (loveNo) {
+      loveNo.style.display = "";
+      loveNo.style.transform = "";
+      loveNo.style.opacity = "";
+    }
+    if (legitNo) {
+      legitNo.style.display = "";
+      legitNo.style.transform = "";
+      legitNo.style.opacity = "";
     }
 
-    fetch("/api/save-answer", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ selected_button: btn.dataset.btn }),
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (!data.ok) console.warn("Save error:", data.error);
-      })
-      .catch(function (err) { console.warn("Network error:", err); });
-
-    setTimeout(function () {
-      withLoading(function () { showScene("pageSuccess"); }, 1500);
-    }, 1500);
+    typedStarted = false;
+    if (typedEl) typedEl.textContent = "";
+    if (whyAnswer) whyAnswer.value = "";
   }
 
-  if (finalYes1) finalYes1.addEventListener("click", function () { handleFinalYes(finalYes1); });
-  if (finalYes2) finalYes2.addEventListener("click", function () { handleFinalYes(finalYes2); });
-
-  // ---------- SEND MESSAGE ----------
-  const sendBtn = document.getElementById("sendMessageBtn");
-  const messageField = document.getElementById("personalMessage");
-  const confirmMsg = document.getElementById("messageConfirm");
-
-  if (sendBtn) {
-    sendBtn.addEventListener("click", function () {
-      playPop(700);
-      const text = messageField ? messageField.value.trim() : "";
-      sendBtn.disabled = true;
-      sendBtn.textContent = "Sending...";
-
-      fetch("/api/save-message", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
-      })
-        .then(function (r) { return r.json(); })
-        .then(function (data) {
-          if (data.ok) {
-            if (confirmMsg) confirmMsg.textContent =
-              "Your message has been received! Thank you for sharing your thoughts with me. ❤️";
-            if (messageField) messageField.disabled = true;
-            sendBtn.textContent = "SENT 💌";
-          } else {
-            if (confirmMsg) {
-              confirmMsg.style.color = "#ffb3c6";
-              confirmMsg.textContent = data.error || "Something went wrong. Try again.";
-            }
-            sendBtn.disabled = false;
-            sendBtn.textContent = "SEND MESSAGE 💌";
-          }
-        })
-        .catch(function () {
-          if (confirmMsg) {
-            confirmMsg.style.color = "#ffb3c6";
-            confirmMsg.textContent = "Network error. Please try again.";
-          }
-          sendBtn.disabled = false;
-          sendBtn.textContent = "SEND MESSAGE 💌";
-        });
+  if (finalNo) {
+    finalNo.addEventListener("click", function () {
+      playPop(400);
+      if (finalReaction) finalReaction.textContent = "OUCH! HAHAHA. THANK YOU FOR BEING HONEST. ❤️";
+      apiSave("/api/save/final", { button: "SORRY, NO 💔" });
+      setTimeout(function () {
+        withLoading(function () {
+          resetExperience();
+          showScene("page1");
+        }, 1500);
+      }, 1400);
     });
   }
 
-  // ---------- RESTART ----------
-  const restartBtn = document.getElementById("restartBtn");
-  if (restartBtn) {
-    restartBtn.addEventListener("click", function () {
+  if (finalNotYet) {
+    finalNotYet.addEventListener("click", function () {
       playPop(600);
-      finalAnswered = false;
-      if (messageField) {
-        messageField.disabled = false;
-        messageField.value = "";
+      if (finalReaction) finalReaction.textContent = "OKAY LANG! I'LL RESPECT YOUR ANSWER. NO PRESSURE. ❤️";
+      apiSave("/api/save/final", { button: "NOT YET 🥹" });
+      setTimeout(function () {
+        withLoading(function () {
+          resetExperience();
+          showScene("page1");
+        }, 1500);
+      }, 1400);
+    });
+  }
+
+  function formatCertDate() {
+    var d = new Date();
+    var opts = { year: "numeric", month: "long", day: "numeric" };
+    return d.toLocaleDateString("en-US", opts);
+  }
+
+  if (finalYes) {
+    finalYes.addEventListener("click", function () {
+      playPop(1000);
+      if (finalReaction) finalReaction.textContent = "YES!!! MY HEART IS SO FULL! ❤️🎆";
+      apiSave("/api/save/final", { button: "YES, OF COURSE! ❤️" });
+      if (window.NYLS) {
+        window.NYLS.startFireworks(6000);
+        window.NYLS.dropConfetti(400);
       }
-      if (sendBtn) {
-        sendBtn.disabled = false;
-        sendBtn.textContent = "SEND MESSAGE 💌";
+      var dateEl = document.getElementById("certDate");
+      if (dateEl) dateEl.textContent = formatCertDate();
+      setTimeout(function () {
+        withLoading(function () { showScene("pageCertificate"); }, 1800);
+      }, 1800);
+    });
+  }
+
+  // =====================================================
+  // CERTIFICATE DOWNLOAD
+  // =====================================================
+  var downloadBtn = document.getElementById("downloadCert");
+  var downloadHint = document.getElementById("downloadHint");
+
+  if (downloadBtn) {
+    downloadBtn.addEventListener("click", function () {
+      playPop(700);
+      if (downloadHint) downloadHint.textContent = "Generating your certificate... 💕";
+      var certEl = document.getElementById("certificate");
+      if (!certEl || !window.html2canvas) {
+        if (downloadHint) downloadHint.textContent = "Download not available right now.";
+        return;
       }
-      if (confirmMsg) confirmMsg.textContent = "";
-      const r3 = document.getElementById("reaction3");
-      const r4 = document.getElementById("reaction4");
-      if (r3) r3.textContent = "";
-      if (r4) r4.textContent = "";
-      [no3, no4].forEach(function (b) {
-        if (!b) return;
-        b.style.display = "";
-        b.style.transform = "";
-        b.style.opacity = "";
+      window.html2canvas(certEl, {
+        backgroundColor: "#fff9fb",
+        scale: 3,
+        useCORS: true,
+        allowTaint: true,
+      }).then(function (canvas) {
+        var dataURL = canvas.toDataURL("image/png");
+        var link = document.createElement("a");
+        link.href = dataURL;
+        link.download = "Our_Certificate_of_Love.png";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (downloadHint) {
+          downloadHint.textContent =
+            "If nothing downloaded, long-press the image below to save it. 💕";
+        }
+        var img = document.createElement("img");
+        img.src = dataURL;
+        img.alt = "Our Certificate of Love";
+        img.style.cssText =
+          "display:block;margin:14px auto;max-width:100%;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);";
+        var scene = document.getElementById("pageCertificate");
+        if (scene) {
+          var old = scene.querySelector("img.cert-preview");
+          if (old) old.remove();
+          img.classList.add("cert-preview");
+          scene.appendChild(img);
+        }
+      }).catch(function (err) {
+        console.warn("html2canvas error:", err);
+        if (downloadHint) {
+          downloadHint.textContent =
+            "Couldn't generate image — take a screenshot instead. ❤️";
+        }
       });
-      withLoading(function () { showScene("page1"); }, 600);
     });
   }
 
