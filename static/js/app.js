@@ -515,4 +515,34 @@
     });
   }
 
+  // ---------- EXIT CERTIFICATE ----------
+  var exitCertBtn = document.getElementById("exitCert");
+  if (exitCertBtn) {
+    exitCertBtn.addEventListener("click", function () {
+      playPop(500);
+      var sure = confirm("Leave the certificate and start again?");
+      if (!sure) return;
+      // Reset everything
+      journeyStarted = false;
+      bigGiftOpened = false;
+      finalGiftOpened = false;
+      if (giftBox1) giftBox1.classList.remove("opening");
+      if (giftBoxBig) {
+        giftBoxBig.classList.remove("opening");
+        giftBoxBig.style.display = "";
+      }
+      if (bigGiftHint) bigGiftHint.style.display = "";
+      if (giftBoxFinal) {
+        giftBoxFinal.classList.remove("opening");
+        giftBoxFinal.style.display = "";
+      }
+      if (finalGiftHint) finalGiftHint.style.display = "";
+      if (finalReveal) finalReveal.hidden = true;
+      typedStarted = false;
+      if (typedEl) typedEl.textContent = "";
+      if (whyAnswer) whyAnswer.value = "";
+      withLoading(function () { showScene("page1"); }, 500);
+    });
+  }
+
 })();

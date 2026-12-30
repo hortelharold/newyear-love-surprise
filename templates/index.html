@@ -140,85 +140,106 @@
   </div>
 </section>
 
-<!-- PAGE 7: THE FINAL QUESTION -->
-<section class="scene" id="pageFinal">
-  <div class="page-inner">
-    <div class="gift-box big" id="giftBoxFinal">
-      <div class="gift-lid"></div>
-      <div class="gift-body">
-        <div class="gift-ribbon-v"></div>
-        <div class="gift-ribbon-h"></div>
-        <div class="gift-bow"></div>
-      </div>
-      <div class="gift-glow"></div>
-    </div>
-    <p class="click-hint" id="finalGiftHint">CLICK THE GIFT 💍</p>
-
-    <div class="final-reveal" id="finalReveal" hidden>
-      <h1 class="big-question">CAN I BE YOUR BOYFRIEND? 🥺❤️</h1>
-      <div class="btn-row btn-row-3">
-        <button class="btn btn-no" id="finalNo">SORRY, NO 💔</button>
-        <button class="btn btn-wait" id="finalNotYet">NOT YET 🥹</button>
-        <button class="btn btn-yes" id="finalYes" data-btn="YES, OF COURSE! ❤️">YES, OF COURSE! ❤️</button>
-      </div>
-      <p class="reaction" id="finalReaction"></p>
-    </div>
-  </div>
-</section>
-
 <!-- FINAL PAGE: CERTIFICATE OF LOVE -->
 <section class="scene" id="pageCertificate">
   <div class="page-inner cert-scene">
+
     <div class="certificate" id="certificate">
-      <div class="cert-seal">❤</div>
-      <div class="cert-ornament cert-ornament-tl">❦</div>
-      <div class="cert-ornament cert-ornament-tr">❦</div>
-      <div class="cert-ornament cert-ornament-bl">❦</div>
-      <div class="cert-ornament cert-ornament-br">❦</div>
+      <!-- Ornate frame layers -->
+      <div class="cert-frame-outer"></div>
+      <div class="cert-frame-inner"></div>
 
-      <h1 class="cert-title">CERTIFICATE OF LOVE</h1>
-      <p class="cert-subtitle">An Official Recognition of Our Special Beginning</p>
+      <!-- Corner flourishes -->
+      <div class="cert-corner cert-corner-tl">❧</div>
+      <div class="cert-corner cert-corner-tr">❧</div>
+      <div class="cert-corner cert-corner-bl">❧</div>
+      <div class="cert-corner cert-corner-br">❧</div>
 
-      <p class="cert-body">
-        This certificate is proudly presented to recognize a special connection,
-        a genuine affection, and the beginning of a beautiful journey together.
+      <!-- Seal -->
+      <div class="cert-seal">
+        <span class="cert-seal-heart">❤</span>
+        <span class="cert-seal-ribbon"></span>
+      </div>
+
+      <!-- Header -->
+      <p class="cert-country">Republic of the Heart</p>
+      <p class="cert-office">Office of the Registrar of Love</p>
+
+      <h1 class="cert-title">Certificate of Love</h1>
+      <p class="cert-subtitle">— Official Recognition of a Special Beginning —</p>
+
+      <!-- Formal preamble -->
+      <p class="cert-preamble">
+        Be it known to all persons present and to all whom these presents may come,
+        that the following two souls have this day been united in a special bond of
+        affection, trust, and mutual devotion.
       </p>
 
-      <p class="cert-recognizing">Recognizing</p>
+      <!-- Names block -->
+      <p class="cert-recognizing">This certifies that</p>
       <div class="cert-names">
         <div class="cert-name">JOHN CHRISTIAN DIONSAY</div>
-        <div class="cert-and">AND</div>
+        <div class="cert-and">and</div>
         <div class="cert-name">HAROLD H. HORTEL</div>
       </div>
 
+      <!-- Body -->
       <p class="cert-body">
-        Officially recognizing the beginning of our love story, built on trust,
-        happiness, understanding, respect, and genuine affection.
+        are hereby formally recognized as entering into a beautiful journey together —
+        built on trust, happiness, understanding, respect, and genuine affection —
+        and are from this day forward forever bound in their shared story.
       </p>
 
+      <!-- Details grid -->
       <div class="cert-details">
-        <div><strong>Date:</strong> <span id="certDate"></span></div>
-        <div><strong>Proof of Love:</strong> A heartfelt YES and the beginning of our journey together.</div>
-        <div><strong>Status:</strong> A NEW CHAPTER BEGINS ❤️</div>
+        <div class="cert-detail-row">
+          <span class="cert-detail-label">Date of Union:</span>
+          <span class="cert-detail-value" id="certDate"></span>
+        </div>
+        <div class="cert-detail-row">
+          <span class="cert-detail-label">Proof of Love:</span>
+          <span class="cert-detail-value">A heartfelt YES and the beginning of our journey together</span>
+        </div>
+        <div class="cert-detail-row">
+          <span class="cert-detail-label">Status:</span>
+          <span class="cert-detail-value">A NEW CHAPTER BEGINS ❤️</span>
+        </div>
       </div>
 
+      <!-- Signature area -->
       <div class="cert-signatures">
         <div class="sig">
           <div class="sig-line"></div>
           <div class="sig-name">John Christian Dionsay</div>
+          <div class="sig-role">The Beloved</div>
         </div>
+        <div class="sig-seal-mid">✦</div>
         <div class="sig">
           <div class="sig-line"></div>
           <div class="sig-name">Harold H. Hortel</div>
+          <div class="sig-role">The One Who Asked</div>
         </div>
+      </div>
+
+      <p class="cert-witness">
+        In witness whereof, both parties have declared their YES, and this
+        certificate is issued on the date written above.
+      </p>
+
+      <div class="cert-serial">
+        <span>No.</span>
+        <span id="certSerial">LC-2026-001</span>
       </div>
     </div>
 
-    <button class="btn" id="downloadCert">DOWNLOAD OUR CERTIFICATE ❤️</button>
+    <!-- Actions -->
+    <div class="cert-actions">
+      <button class="btn" id="downloadCert">DOWNLOAD OUR CERTIFICATE ❤️</button>
+      <button class="btn ghost" id="exitCert">EXIT 🚪</button>
+    </div>
     <p class="cert-hint" id="downloadHint"></p>
   </div>
 </section>
-
 <!-- LOADING OVERLAY -->
 <div id="loadingOverlay">
   <div class="loader-heart">❤️</div>
