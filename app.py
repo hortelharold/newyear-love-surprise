@@ -9,23 +9,20 @@ from flask import (
 )
 from werkzeug.security import generate_password_hash, check_password_hash
 
-# ------------------------------------------------------------------
-# CONFIG
-# ------------------------------------------------------------------
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.environ.get("DB_PATH", os.path.join(APP_DIR, "database.db"))# 👉 CHANGE THIS PASSWORD BEFORE DEPLOYING / SHARING!
-ADMIN_PASSWORD = "bebe"
+DATABASE = os.environ.get("DB_PATH", os.path.join(APP_DIR, "database.db"))
+
+# 👉 CHANGE THIS PASSWORD BEFORE DEPLOYING
+ADMIN_PASSWORD = "ChangeMe123!"
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 
 app = Flask(__name__)
-app.secret_key = "replace-this-with-a-long-random-secret-key-8f3a9c2b1d"
+app.secret_key = "replace-with-a-long-random-secret-8f3a9c2b1d5e7f9"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 
-# ------------------------------------------------------------------
-# DATABASE HELPERS
-# ------------------------------------------------------------------
+# ---------------- DATABASE ----------------
 def get_db():
     conn = sqlite3.connect(DATABASE)
     conn.row_factory = sqlite3.Row
@@ -35,21 +32,21 @@ def get_db():
 def init_db():
     with get_db() as conn:
         conn.execute("""
-            CREATE TABLE IF NOT EXISTS responses (
+            CREATE TABLE IF NOT EXISTS journey (
                 id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-                final_answer        TEXT NOT NULL,
-                selected_button     TEXT NOT NULL,
-                personal_message    TEXT,
+                love_answer         TEXT,
+                legit_answer        TEXT,
+                why_answer          TEXT,
+                final_answer        TEXT,
+                selected_button     TEXT,
                 created_at          TEXT NOT NULL,
-                message_submitted_at TEXT
+                completed_at        TEXT
             )
         """)
         conn.commit()
 
 
-# ------------------------------------------------------------------
-# ADMIN AUTH DECORATOR
-# ------------------------------------------------------------------
+# ---------------- ADMIN AUTH ----------------
 def login_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
@@ -59,89 +56,111 @@ def login_required(f):
     return wrapper
 
 
-# ------------------------------------------------------------------
-# PUBLIC ROUTES
-# ------------------------------------------------------------------
+# ---------------- PUBLIC ROUTES ----------------
 @app.route("/")
 def index():
     return render_template("index.html")
 
 
-@app.route("/api/save-answer", methods=["POST"])
-def save_answer():
-    """Called when the visitor clicks either YES button on the final question."""
-    data = request.get_json(silent=True) or {}
-    button = (data.get("selected_button") or "").strip()
-
-    allowed = {"YES! ❤️", "YES, OF COURSE! 💗"}
-    if button not in allowed:
-        return jsonify({"ok": False, "error": "Invalid button selection."}), 400
-
-    # Prevent duplicate accidental submissions from the same session
-    if session.get("answer_saved_id"):
-        return jsonify({
-            "ok": True,
-            "id": session["answer_saved_id"],
-            "duplicate": True
-        })
+@app.route("/api/session/start", methods=["POST"])
+def start_session():
+    """Create a journey row on first interaction, return its id."""
+    if session.get("journey_id"):
+        return jsonify({"ok": True, "id": session["journey_id"], "resumed": True})
 
     now = datetime.utcnow().isoformat(timespec="seconds")
     try:
         with get_db() as conn:
             cur = conn.execute(
-                """INSERT INTO responses
-                   (final_answer, selected_button, created_at)
-                   VALUES (?, ?, ?)""",
-                ("YES", button, now),
+                "INSERT INTO journey (created_at) VALUES (?)", (now,)
             )
             conn.commit()
             new_id = cur.lastrowid
-        session["answer_saved_id"] = new_id
-        return jsonify({"ok": True, "id": new_id})
+        session["journey_id"] = new_id
+        return jsonify({"ok": True, "id": new_id, "resumed": False})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
 
 
-@app.route("/api/save-message", methods=["POST"])
-def save_message():
-    """Called when the visitor submits the optional personal message."""
+@app.route("/api/save/love", methods=["POST"])
+def save_love():
     data = request.get_json(silent=True) or {}
-    message = (data.get("message") or "").strip()
+    answer = (data.get("answer") or "").strip()
+    if answer not in ("YES", "NO"):
+        return jsonify({"ok": False, "error": "Invalid"}), 400
+    jid = session.get("journey_id")
+    if not jid:
+        return jsonify({"ok": False, "error": "No session"}), 400
+    with get_db() as conn:
+        conn.execute("UPDATE journey SET love_answer=? WHERE id=?", (answer, jid))
+        conn.commit()
+    return jsonify({"ok": True})
 
-    if len(message) > 3000:
-        return jsonify({"ok": False, "error": "Message too long (max 3000 chars)."}), 400
 
-    response_id = session.get("answer_saved_id")
-    if not response_id:
-        return jsonify({
-            "ok": False,
-            "error": "Please answer the final question first."
-        }), 400
+@app.route("/api/save/legit", methods=["POST"])
+def save_legit():
+    data = request.get_json(silent=True) or {}
+    answer = (data.get("answer") or "").strip()
+    if answer not in ("YES", "ATIK"):
+        return jsonify({"ok": False, "error": "Invalid"}), 400
+    jid = session.get("journey_id")
+    if not jid:
+        return jsonify({"ok": False, "error": "No session"}), 400
+    with get_db() as conn:
+        conn.execute("UPDATE journey SET legit_answer=? WHERE id=?", (answer, jid))
+        conn.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/save/why", methods=["POST"])
+def save_why():
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "").strip()
+    if len(text) > 5000:
+        return jsonify({"ok": False, "error": "Too long"}), 400
+    jid = session.get("journey_id")
+    if not jid:
+        return jsonify({"ok": False, "error": "No session"}), 400
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE journey SET why_answer=? WHERE id=?",
+            (text or "(no answer)", jid),
+        )
+        conn.commit()
+    return jsonify({"ok": True})
+
+
+@app.route("/api/save/final", methods=["POST"])
+def save_final():
+    data = request.get_json(silent=True) or {}
+    button = (data.get("button") or "").strip()
+    allowed = {
+        "SORRY, NO 💔": "NO",
+        "NOT YET 🥹": "NOT_YET",
+        "YES, OF COURSE! ❤️": "YES",
+    }
+    if button not in allowed:
+        return jsonify({"ok": False, "error": "Invalid button"}), 400
+
+    jid = session.get("journey_id")
+    if not jid:
+        return jsonify({"ok": False, "error": "No session"}), 400
 
     now = datetime.utcnow().isoformat(timespec="seconds")
-    try:
-        with get_db() as conn:
-            row = conn.execute(
-                "SELECT id FROM responses WHERE id = ?", (response_id,)
-            ).fetchone()
-            if not row:
-                return jsonify({"ok": False, "error": "Response not found."}), 404
-
-            conn.execute(
-                """UPDATE responses
-                   SET personal_message = ?, message_submitted_at = ?
-                   WHERE id = ?""",
-                (message if message else "(no message)", now, response_id),
-            )
-            conn.commit()
-        return jsonify({"ok": True})
-    except Exception as e:
-        return jsonify({"ok": False, "error": str(e)}), 500
+    final = allowed[button]
+    completed = now if final == "YES" else None
+    with get_db() as conn:
+        conn.execute(
+            """UPDATE journey
+               SET final_answer=?, selected_button=?, completed_at=?
+               WHERE id=?""",
+            (final, button, completed, jid),
+        )
+        conn.commit()
+    return jsonify({"ok": True, "final": final})
 
 
-# ------------------------------------------------------------------
-# ADMIN ROUTES
-# ------------------------------------------------------------------
+# ---------------- ADMIN ROUTES ----------------
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
@@ -163,35 +182,23 @@ def admin_logout():
 @login_required
 def admin_dashboard():
     with get_db() as conn:
-        rows = conn.execute(
-            "SELECT * FROM responses ORDER BY id DESC"
-        ).fetchall()
-    responses = [dict(r) for r in rows]
-    return render_template("admin_dashboard.html", responses=responses)
+        rows = conn.execute("SELECT * FROM journey ORDER BY id DESC").fetchall()
+    return render_template("admin_dashboard.html", journeys=[dict(r) for r in rows])
 
 
-@app.route("/admin/delete/<int:response_id>", methods=["POST"])
+@app.route("/admin/delete/<int:jid>", methods=["POST"])
 @login_required
-def admin_delete(response_id):
+def admin_delete(jid):
     with get_db() as conn:
-        conn.execute("DELETE FROM responses WHERE id = ?", (response_id,))
+        conn.execute("DELETE FROM journey WHERE id=?", (jid,))
         conn.commit()
-    if session.get("answer_saved_id") == response_id:
-        session.pop("answer_saved_id", None)
-    flash(f"Response #{response_id} deleted.", "success")
+    if session.get("journey_id") == jid:
+        session.pop("journey_id", None)
+    flash(f"Journey #{jid} deleted.", "success")
     return redirect(url_for("admin_dashboard"))
 
 
-# ------------------------------------------------------------------
-# STARTUP
-# ------------------------------------------------------------------
 if __name__ == "__main__":
     init_db()
-    print("=" * 55)
-    print("  💝 New Year's Love Surprise is running!")
-    print("  Public site   →  http://127.0.0.1:5000/")
-    print("  Admin panel   →  http://127.0.0.1:5000/admin")
-    print(f"  Admin password: {ADMIN_PASSWORD}")
-    print("=" * 55)
     port = int(os.environ.get("PORT", 5000))
     app.run(debug=False, host="0.0.0.0", port=port)
