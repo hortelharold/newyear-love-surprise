@@ -331,16 +331,30 @@
   }
 
   // =====================================================
+  // =====================================================
   // PAGE 6.5: PERSONAL LETTER → FINAL GIFT
   // =====================================================
   var toPageFinalBtn = document.getElementById("toPageFinal");
   if (toPageFinalBtn) {
     toPageFinalBtn.addEventListener("click", function () {
       playPop(780);
-      withLoading(function () { showScene("pageFinal"); }, 600);
+      withLoading(function () {
+        showScene("pageFinal");
+        // Force final gift to appear on mobile by resetting display + reflow
+        if (giftBoxFinal) {
+          giftBoxFinal.style.display = "none";
+          void giftBoxFinal.offsetHeight;   // force reflow
+          giftBoxFinal.style.display = "";
+          giftBoxFinal.style.opacity = "1";
+          giftBoxFinal.style.visibility = "visible";
+        }
+        if (finalGiftHint) {
+          finalGiftHint.style.display = "";
+          finalGiftHint.style.opacity = "1";
+        }
+      }, 600);
     });
   }
-
   // =====================================================
   // PAGE 7: FINAL GIFT + QUESTION
   // =====================================================
