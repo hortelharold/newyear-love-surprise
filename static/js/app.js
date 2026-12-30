@@ -1,9 +1,30 @@
 /* =====================================================
-   OUR LITTLE LOVE STORY — MAIN LOGIC (v14 FINAL)
-   Cross-platform download + certificate date & time
+   OUR LITTLE LOVE STORY — MAIN LOGIC (v15 FINAL)
+   client_id + cross-platform download + certificate date/time
 ===================================================== */
 (function () {
   "use strict";
+
+  // ---------- CLIENT ID (no cookies) ----------
+  var CLIENT_ID_KEY = "loveStoryClientId";
+  var clientId = null;
+
+  function generateClientId() {
+    return "c" + Date.now().toString(36) + "-" +
+           Math.random().toString(36).slice(2, 10) + "-" +
+           Math.random().toString(36).slice(2, 10);
+  }
+
+  function getClientId() {
+    if (clientId) return clientId;
+    try {
+      var stored = localStorage.getItem(CLIENT_ID_KEY);
+      if (stored) { clientId = stored; return clientId; }
+    } catch (_) {}
+    clientId = generateClientId();
+    try { localStorage.setItem(CLIENT_ID_KEY, clientId); } catch (_) {}
+    return clientId;
+  }
 
   // ---------- SCENES ----------
   const scenes = {
@@ -139,22 +160,31 @@
     setTimeout(function () { el.remove(); }, 1000);
   });
 
-  // ---------- API HELPERS ----------
+  // ---------- API HELPERS (client_id based) ----------
   var journeyStarted = false;
   function ensureJourney() {
     if (journeyStarted) return Promise.resolve();
     journeyStarted = true;
-    return fetch("/api/session/start", { method: "POST" })
+    return fetch("/api/session/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: getClientId() }),
+    })
       .then(function (r) { return r.json(); })
-      .catch(function () {});
+      .then(function (data) { console.log("[ensureJourney]", data); })
+      .catch(function (err) { console.error("[ensureJourney]", err); });
   }
 
   function apiSave(path, payload) {
+    var body = Object.assign({ client_id: getClientId() }, payload || {});
     return fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload || {}),
-    }).catch(function () {});
+      body: JSON.stringify(body),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) { console.log("[apiSave " + path + "]", data); })
+      .catch(function (err) { console.error("[apiSave " + path + "]", err); });
   }
 
   // =====================================================
@@ -472,7 +502,6 @@
         window.NYLS.dropConfetti(400);
       }
 
-      // Save date + time onto the certificate
       var dateEl = document.getElementById("certDate");
       var timeEl = document.getElementById("certTime");
       if (dateEl) dateEl.textContent = formatCertDate();
