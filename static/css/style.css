@@ -1222,3 +1222,150 @@ p {
   pointer-events: none !important;
   display: none !important;
 }
+
+/* =====================================================
+   MOBILE VIEWING FIX — prevent top clipping
+   The issue: flex + align-items:center + overflow:auto
+   pushes tall content up so the top gets cut off on phones.
+   Fix: use flex-start for the scene + safe padding,
+   and let the page-inner push down from the top.
+===================================================== */
+
+/* 1. On mobile, align scenes to TOP (not center) so tall content scrolls from the top */
+@media (max-width: 768px) {
+  .scene {
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
+  }
+  .page-inner {
+    margin: auto 0 !important;
+    /* auto top/bottom keeps short content centered but tall content anchored to top */
+  }
+}
+
+/* 2. Certificate — ensure top is visible & scrollable */
+#pageCertificate.scene {
+  align-items: flex-start !important;
+  justify-content: center !important;
+  padding-top: 20px !important;
+  padding-bottom: 30px !important;
+  overflow-y: auto !important;
+}
+#pageCertificate .cert-scene {
+  margin: 0 auto !important;
+  min-height: auto !important;
+}
+
+/* 3. Letter — make sure typed letter & personal letter are fully readable */
+#pageLetter.scene,
+#pagePersonal.scene {
+  align-items: flex-start !important;
+  padding-top: 24px !important;
+  padding-bottom: 24px !important;
+  overflow-y: auto !important;
+}
+#pageLetter .page-inner,
+#pagePersonal .page-inner {
+  margin: auto 0 !important;
+  gap: 16px !important;
+}
+
+/* 4. Make sure the envelope scroll doesn't cut off on phones */
+@media (max-width: 640px) {
+  .envelope {
+    padding: 24px 16px 22px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .letter-scroll {
+    max-height: 60vh !important;
+    overflow-y: auto !important;
+    padding-right: 4px;
+  }
+  .envelope p {
+    font-size: .92rem !important;
+    line-height: 1.65 !important;
+  }
+}
+
+/* 5. Certificate on mobile — smaller padding, full width, scrollable */
+@media (max-width: 640px) {
+  #pageCertificate.scene {
+    padding: 12px 8px 24px !important;
+  }
+  .certificate {
+    padding: 26px 14px 22px !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .cert-frame-outer { inset: 8px !important; }
+  .cert-frame-inner { inset: 14px !important; }
+  .cert-preamble,
+  .cert-body {
+    font-size: .78rem !important;
+    line-height: 1.5 !important;
+    padding: 0 4px !important;
+  }
+  .cert-name {
+    font-size: 1rem !important;
+    letter-spacing: 1.5px !important;
+  }
+  .cert-details {
+    font-size: .72rem !important;
+    padding: 6px 8px !important;
+  }
+  .cert-detail-row {
+    flex-direction: column !important;
+    gap: 2px !important;
+    padding: 3px 0 !important;
+  }
+  .cert-detail-label { min-width: 0 !important; }
+  .cert-signatures {
+    gap: 8px !important;
+    margin-top: 8px !important;
+  }
+  .sig-name { font-size: .72rem !important; }
+  .sig-seal-mid { display: none !important; }
+  .cert-witness {
+    font-size: .68rem !important;
+    margin: 8px auto 4px !important;
+  }
+  .cert-serial {
+    position: static !important;
+    text-align: center !important;
+    margin-top: 6px !important;
+    justify-content: center !important;
+  }
+  .cert-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  .cert-actions .btn {
+    width: 100% !important;
+    padding: 12px 20px !important;
+    font-size: .9rem !important;
+  }
+  .cert-seal {
+    width: 46px !important;
+    height: 46px !important;
+    top: -18px !important;
+  }
+  .cert-seal-heart { font-size: 1.2rem !important; }
+}
+
+/* 6. Make sure the "ONE MORE SURPRISE" / "CONTINUE" buttons are always reachable */
+@media (max-width: 640px) {
+  .btn {
+    width: 100% !important;
+    max-width: 320px !important;
+    box-sizing: border-box !important;
+  }
+  .btn-row {
+    width: 100% !important;
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+}
