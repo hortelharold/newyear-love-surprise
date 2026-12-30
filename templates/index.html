@@ -2,33 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>A Little Surprise For You ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0a0418"/>
+<title>Our Little Love Story ❤️</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">
 </head>
 <body>
 
-<!-- ============ BACKGROUND LAYERS ============ -->
+<!-- BACKGROUND LAYERS -->
 <canvas id="stars-canvas"></canvas>
 <canvas id="fireworks-canvas"></canvas>
 <canvas id="confetti-canvas"></canvas>
 <div id="hearts-layer"></div>
 <div id="cursor-heart-layer"></div>
 
-<!-- ============ AUDIO ============ -->
+<!-- AUDIO -->
 <audio id="bgMusic" loop preload="auto">
- <source src="/static/music/romantic.mp3" type="audio/mpeg">
-</audio><div id="music-controls">
+  <source src="/static/music/romantic.mp3" type="audio/mpeg">
+</audio>
+
+<!-- MUSIC CONTROLS -->
+<div id="music-controls">
   <button id="musicToggle" title="Music ON/OFF">🔇 Music</button>
-  <button id="soundToggle" title="Sound Effects ON/OFF">🔊 SFX</button>
+  <input id="musicVolume" type="range" min="0" max="100" value="50" title="Volume" />
 </div>
 
-<!-- ============ PAGE 1: THE FIRST GIFT ============ -->
+<!-- PAGE 1: FIRST SURPRISE -->
 <section class="scene active" id="page1">
   <div class="page-inner">
     <div class="gift-box" id="giftBox1" role="button" aria-label="Open the gift">
@@ -40,57 +44,75 @@
       </div>
       <div class="gift-glow"></div>
     </div>
-    <p class="click-hint">Click to Open 🎁</p>
+    <p class="click-hint">CLICK FOR A SURPRISE 🎁</p>
   </div>
 </section>
 
-<!-- ============ PAGE 2: A MESSAGE FOR YOU ============ -->
-<section class="scene" id="page2">
+<!-- PAGE 1.5: INTRODUCTION LOVE LETTER -->
+<section class="scene" id="pageLetter">
   <div class="page-inner">
     <div class="envelope" id="envelope">
       <div class="envelope-back"></div>
       <div class="letter">
         <h2 class="letter-title">A Message For You 💌</h2>
-        <p>In this new year bebe, I just want you to know how special you are to me from my heart. Meeting you is soo unexpected that we ended up to be like this HAHAHA, and I am grateful bebe that I got the chance to know you.</p>
-        <p>I don't know what the future holds for us, but I want to make more memories, share more smiles, and discover more things about each other.</p>
-        <p>I have a few questions for you bebe. I hope you'll answer honestly. ❤️</p>
+        <p id="typedLetter"></p>
       </div>
       <div class="envelope-front"></div>
     </div>
-    <button class="btn" id="toPage3">Continue ❤️</button>
-  </div>
-</section>
-<!-- ============ PAGE 3: DO YOU LOVE ME? ============ -->
-<section class="scene" id="page3">
-  <div class="page-inner card">
-    <h1>Do you love me? 🥺❤️</h1>
-    <p class="subtitle">Be honest... the truth is always beautiful ✨</p>
-    <div class="btn-row">
-      <button class="btn btn-yes" id="yes3">YES ❤️</button>
-      <button class="btn btn-no" id="no3">NO 💔</button>
-    </div>
-    <p class="reaction" id="reaction3"></p>
+    <button class="btn" id="toPageLove">CONTINUE ❤️</button>
   </div>
 </section>
 
-<!-- ============ PAGE 4: ARE YOU SURE? ============ -->
-<section class="scene" id="page4">
+<!-- PAGE 2: DO YOU LOVE ME? -->
+<section class="scene" id="pageLove">
   <div class="page-inner card">
-    <h1>Are you really sure? ❤️</h1>
-    <p class="subtitle">Think again... my heart is watching 👀</p>
+    <h1>DO YOU LOVE ME? ❤️</h1>
     <div class="btn-row">
-      <button class="btn btn-yes" id="yes4">YES, I'M SURE! ❤️</button>
-      <button class="btn btn-no" id="no4">NO 😭</button>
+      <button class="btn btn-yes" id="loveYes">YES ❤️</button>
+      <button class="btn btn-no" id="loveNo">NO 💔</button>
     </div>
-    <p class="reaction" id="reaction4"></p>
+    <p class="reaction" id="loveReaction"></p>
   </div>
 </section>
 
-<!-- ============ PAGE 5: THE BIG SURPRISE ============ -->
-<section class="scene" id="page5">
+<!-- PAGE 3: LEGIT DYOD TO? -->
+<section class="scene" id="pageLegit">
+  <div class="page-inner card">
+    <h1>LEGIT DYOD TO? HAHAHA! 🥹</h1>
+    <div class="btn-row">
+      <button class="btn btn-yes" id="legitYes">YES, LEGIT! ❤️</button>
+      <button class="btn btn-no" id="legitNo">ATIK RA TANAN! HAHAHA 😭</button>
+    </div>
+    <p class="reaction" id="legitReaction"></p>
+  </div>
+</section>
+
+<!-- PAGE 4: WHY DO YOU LOVE ME? -->
+<section class="scene" id="pageWhy">
+  <div class="page-inner card">
+    <h1>WHY DO YOU LOVE ME? <span class="small-q">EXPLAIN HAHAHA! ❤️</span></h1>
+    <div class="why-wrap">
+      <span class="why-heart">💖</span>
+      <textarea id="whyAnswer"
+                placeholder="Tell me why you love me... I'm reading everything. HAHAHA ❤️"></textarea>
+    </div>
+    <button class="btn" id="whyNext">NEXT ❤️</button>
+  </div>
+</section>
+
+<!-- PAGE 5: BIG SURPRISE COMING -->
+<section class="scene" id="pageAnnounce">
+  <div class="page-inner card">
+    <h1>I HAVE A BIG SURPRISE FOR YOU! 🎁</h1>
+    <p class="subtitle">EXCITED KANA BA? HAHAHA! 🥹❤️</p>
+    <button class="btn" id="toPageBigGift">LET'S PROCEED! ❤️</button>
+  </div>
+</section>
+
+<!-- PAGE 6: THE BIGGEST GIFT -->
+<section class="scene" id="pageBigGift">
   <div class="page-inner">
-    <h1>The Big Surprise 🎀</h1>
-    <div class="gift-box big" id="giftBox5">
+    <div class="gift-box big" id="giftBoxBig">
       <div class="gift-lid"></div>
       <div class="gift-body">
         <div class="gift-ribbon-v"></div>
@@ -99,48 +121,111 @@
       </div>
       <div class="gift-glow"></div>
     </div>
-    <button class="btn" id="openSurpriseBtn">OPEN YOUR SURPRISE! 🎁</button>
+    <p class="click-hint" id="bigGiftHint">CLICK THE GIFT 🎁</p>
   </div>
 </section>
 
-<!-- ============ FINAL REVEAL ============ -->
+<!-- PAGE 6.5: PERSONAL LETTER -->
+<section class="scene" id="pagePersonal">
+  <div class="page-inner">
+    <div class="envelope">
+      <div class="envelope-back"></div>
+      <div class="letter letter-scroll">
+        <h2 class="letter-title">My Heart, For You 💌</h2>
+        <p>[INSERT MY PERSONAL LOVE LETTER HERE]</p>
+      </div>
+      <div class="envelope-front"></div>
+    </div>
+    <button class="btn" id="toPageFinal">ONE MORE SURPRISE... ❤️</button>
+  </div>
+</section>
+
+<!-- PAGE 7: THE FINAL QUESTION -->
 <section class="scene" id="pageFinal">
-  <div class="page-inner card final-card">
-    <p class="intro-line">There's something I've been wanting to ask you...</p>
-    <h1 class="big-question">CAN I COURT YOU? 🥺❤️</h1>
-    <div class="btn-row">
-      <button class="btn btn-yes" id="finalYes1" data-btn="YES! ❤️">YES! ❤️</button>
-      <button class="btn btn-yes" id="finalYes2" data-btn="YES, OF COURSE! 💗">YES, OF COURSE! 💗</button>
+  <div class="page-inner">
+    <div class="gift-box big" id="giftBoxFinal">
+      <div class="gift-lid"></div>
+      <div class="gift-body">
+        <div class="gift-ribbon-v"></div>
+        <div class="gift-ribbon-h"></div>
+        <div class="gift-bow"></div>
+      </div>
+      <div class="gift-glow"></div>
+    </div>
+    <p class="click-hint" id="finalGiftHint">CLICK THE GIFT 💍</p>
+
+    <div class="final-reveal" id="finalReveal" hidden>
+      <h1 class="big-question">CAN I BE YOUR BOYFRIEND? 🥺❤️</h1>
+      <div class="btn-row btn-row-3">
+        <button class="btn btn-no" id="finalNo">SORRY, NO 💔</button>
+        <button class="btn btn-wait" id="finalNotYet">NOT YET 🥹</button>
+        <button class="btn btn-yes" id="finalYes" data-btn="YES, OF COURSE! ❤️">YES, OF COURSE! ❤️</button>
+      </div>
+      <p class="reaction" id="finalReaction"></p>
     </div>
   </div>
 </section>
 
-<!-- ============ SUCCESS SCREEN ============ -->
-<section class="scene" id="pageSuccess">
-  <div class="page-inner card success-card">
-    <h1>YOU JUST MADE MY NEW YEAR EXTRA SPECIAL! ❤️🎆</h1>
-    <p>Thank you for bebe for make me feel that I'm also have a special place in your heart. I hope that our love will never fades away.</p>
-    <p>Let's take the steps together bebe, one step at a time until we succeed.My heart is full of joy and happiness bebe. ❤️</p>
+<!-- FINAL PAGE: CERTIFICATE OF LOVE -->
+<section class="scene" id="pageCertificate">
+  <div class="page-inner cert-scene">
+    <div class="certificate" id="certificate">
+      <div class="cert-seal">❤</div>
+      <div class="cert-ornament cert-ornament-tl">❦</div>
+      <div class="cert-ornament cert-ornament-tr">❦</div>
+      <div class="cert-ornament cert-ornament-bl">❦</div>
+      <div class="cert-ornament cert-ornament-br">❦</div>
 
-    <div class="message-box">
-      <h2>Do you have something you want to tell me bebe? 💌</h2>
-      <textarea id="personalMessage"
-                placeholder="Write something for me... I'd love to hear what you have to say. ❤️"
-                rows="5"></textarea>
-      <button class="btn" id="sendMessageBtn">SEND MESSAGE 💌</button>
-      <p class="confirm-msg" id="messageConfirm"></p>
+      <h1 class="cert-title">CERTIFICATE OF LOVE</h1>
+      <p class="cert-subtitle">An Official Recognition of Our Special Beginning</p>
+
+      <p class="cert-body">
+        This certificate is proudly presented to recognize a special connection,
+        a genuine affection, and the beginning of a beautiful journey together.
+      </p>
+
+      <p class="cert-recognizing">Recognizing</p>
+      <div class="cert-names">
+        <div class="cert-name">JOHN CHRISTIAN DIONSAY</div>
+        <div class="cert-and">AND</div>
+        <div class="cert-name">HAROLD H. HORTEL</div>
+      </div>
+
+      <p class="cert-body">
+        Officially recognizing the beginning of our love story, built on trust,
+        happiness, understanding, respect, and genuine affection.
+      </p>
+
+      <div class="cert-details">
+        <div><strong>Date:</strong> <span id="certDate"></span></div>
+        <div><strong>Proof of Love:</strong> A heartfelt YES and the beginning of our journey together.</div>
+        <div><strong>Status:</strong> A NEW CHAPTER BEGINS ❤️</div>
+      </div>
+
+      <div class="cert-signatures">
+        <div class="sig">
+          <div class="sig-line"></div>
+          <div class="sig-name">John Christian Dionsay</div>
+        </div>
+        <div class="sig">
+          <div class="sig-line"></div>
+          <div class="sig-name">Harold H. Hortel</div>
+        </div>
+      </div>
     </div>
 
-    <button class="btn ghost" id="restartBtn">Replay Experience 🔁</button>
+    <button class="btn" id="downloadCert">DOWNLOAD OUR CERTIFICATE ❤️</button>
+    <p class="cert-hint" id="downloadHint"></p>
   </div>
 </section>
 
-<!-- ============ LOADING OVERLAY ============ -->
+<!-- LOADING OVERLAY -->
 <div id="loadingOverlay">
   <div class="loader-heart">❤️</div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="{{ url_for('static', filename='js/fireworks.js') }}"></script>
-<script src="{{ url_for('static', filename='js/app_new.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}?v=3"></script>
 </body>
 </html>
