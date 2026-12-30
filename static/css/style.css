@@ -998,3 +998,19 @@ p {
   .btn-row-3 { flex-direction:column; }
   .btn-row-3 .btn { width:100%; }
 }
+/* Force final gift visible on mobile */
+#pageFinal .gift-box.big {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  transform: none !important;
+  animation: bounceGift 2.6s ease-in-out infinite !important;
+  margin: 20px auto !important;
+}
+#pageFinal .click-hint {
+  display: block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  position: relative !important;
+  z-index: 50 !important;
+}
