@@ -12,15 +12,14 @@ from werkzeug.security import generate_password_hash, check_password_hash
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 DATABASE = os.environ.get("DB_PATH", os.path.join(APP_DIR, "database.db"))
 
-# 👉 CHANGE THIS PASSWORD BEFORE DEPLOYING
 ADMIN_PASSWORD = "bebe"
 ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 
 app = Flask(__name__)
 app.secret_key = "replace-with-a-long-random-secret-8f3a9c2b1d5e7f9"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SECURE"] = True       # ✅ cookie only sent over HTTPS
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"    # ✅ works on same-site + top-level nav
+app.config["SESSION_COOKIE_SECURE"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 
 # ---------------- DATABASE ----------------
@@ -35,20 +34,30 @@ def init_db():
         conn.execute("""
             CREATE TABLE IF NOT EXISTS journey (
                 id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+                client_id           TEXT UNIQUE,
                 love_answer         TEXT,
                 legit_answer        TEXT,
                 why_answer          TEXT,
                 final_answer        TEXT,
                 selected_button     TEXT,
                 created_at          TEXT NOT NULL,
-                completed_at        TEXT
+                completed_at        TEXT,
+                updated_at          TEXT
             )
         """)
         conn.commit()
+        # Migrate older tables that don't have client_id column
+        try:
+            conn.execute("ALTER TABLE journey ADD COLUMN client_id TEXT")
+        except Exception:
+            pass
+        try:
+            conn.execute("ALTER TABLE journey ADD COLUMN updated_at TEXT")
+        except Exception:
+            pass
+        conn.commit()
 
 
-# ✅ Run init_db() at import time so tables exist when started via Gunicorn.
-# This is critical — `if __name__ == "__main__"` never runs under gunicorn.
 init_db()
 
 
@@ -62,6 +71,29 @@ def login_required(f):
     return wrapper
 
 
+# ---------------- HELPERS ----------------
+def now_iso():
+    return datetime.utcnow().isoformat(timespec="seconds")
+
+
+def get_or_create_journey(client_id):
+    """Return the journey row id for a client_id, creating it if needed."""
+    if not client_id:
+        return None
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT id FROM journey WHERE client_id=?", (client_id,)
+        ).fetchone()
+        if row:
+            return row["id"]
+        cur = conn.execute(
+            "INSERT INTO journey (client_id, created_at, updated_at) VALUES (?, ?, ?)",
+            (client_id, now_iso(), now_iso()),
+        )
+        conn.commit()
+        return cur.lastrowid
+
+
 # ---------------- PUBLIC ROUTES ----------------
 @app.route("/")
 def index():
@@ -70,22 +102,18 @@ def index():
 
 @app.route("/api/session/start", methods=["POST"])
 def start_session():
-    """Create a journey row on first interaction, return its id."""
-    if session.get("journey_id"):
-        return jsonify({"ok": True, "id": session["journey_id"], "resumed": True})
+    """Called from JS on first interaction. Uses a client-generated ID instead of a cookie."""
+    data = request.get_json(silent=True) or {}
+    client_id = (data.get("client_id") or "").strip()
+    if not client_id:
+        return jsonify({"ok": False, "error": "Missing client_id"}), 400
 
-    now = datetime.utcnow().isoformat(timespec="seconds")
     try:
-        with get_db() as conn:
-            cur = conn.execute(
-                "INSERT INTO journey (created_at) VALUES (?)", (now,)
-            )
-            conn.commit()
-            new_id = cur.lastrowid
-        session["journey_id"] = new_id
-        print(f"[start_session] created journey #{new_id}", flush=True)
-        return jsonify({"ok": True, "id": new_id, "resumed": False})
+        jid = get_or_create_journey(client_id)
+        print(f"[start_session] client_id={client_id} → jid={jid}", flush=True)
+        return jsonify({"ok": True, "id": jid})
     except Exception as e:
+        print(f"[start_session] ERROR: {e}", flush=True)
         return jsonify({"ok": False, "error": str(e)}), 500
 
 
@@ -93,13 +121,19 @@ def start_session():
 def save_love():
     data = request.get_json(silent=True) or {}
     answer = (data.get("answer") or "").strip()
+    client_id = (data.get("client_id") or "").strip()
     if answer not in ("YES", "NO"):
-        return jsonify({"ok": False, "error": "Invalid"}), 400
-    jid = session.get("journey_id")
+        return jsonify({"ok": False, "error": "Invalid answer"}), 400
+
+    jid = get_or_create_journey(client_id)
     if not jid:
-        return jsonify({"ok": False, "error": "No session"}), 400
+        return jsonify({"ok": False, "error": "Missing client_id"}), 400
+
     with get_db() as conn:
-        conn.execute("UPDATE journey SET love_answer=? WHERE id=?", (answer, jid))
+        conn.execute(
+            "UPDATE journey SET love_answer=?, updated_at=? WHERE id=?",
+            (answer, now_iso(), jid),
+        )
         conn.commit()
     print(f"[save_love] jid={jid} answer={answer}", flush=True)
     return jsonify({"ok": True})
@@ -109,13 +143,19 @@ def save_love():
 def save_legit():
     data = request.get_json(silent=True) or {}
     answer = (data.get("answer") or "").strip()
+    client_id = (data.get("client_id") or "").strip()
     if answer not in ("YES", "ATIK"):
-        return jsonify({"ok": False, "error": "Invalid"}), 400
-    jid = session.get("journey_id")
+        return jsonify({"ok": False, "error": "Invalid answer"}), 400
+
+    jid = get_or_create_journey(client_id)
     if not jid:
-        return jsonify({"ok": False, "error": "No session"}), 400
+        return jsonify({"ok": False, "error": "Missing client_id"}), 400
+
     with get_db() as conn:
-        conn.execute("UPDATE journey SET legit_answer=? WHERE id=?", (answer, jid))
+        conn.execute(
+            "UPDATE journey SET legit_answer=?, updated_at=? WHERE id=?",
+            (answer, now_iso(), jid),
+        )
         conn.commit()
     print(f"[save_legit] jid={jid} answer={answer}", flush=True)
     return jsonify({"ok": True})
@@ -125,15 +165,18 @@ def save_legit():
 def save_why():
     data = request.get_json(silent=True) or {}
     text = (data.get("text") or "").strip()
+    client_id = (data.get("client_id") or "").strip()
     if len(text) > 5000:
         return jsonify({"ok": False, "error": "Too long"}), 400
-    jid = session.get("journey_id")
+
+    jid = get_or_create_journey(client_id)
     if not jid:
-        return jsonify({"ok": False, "error": "No session"}), 400
+        return jsonify({"ok": False, "error": "Missing client_id"}), 400
+
     with get_db() as conn:
         conn.execute(
-            "UPDATE journey SET why_answer=? WHERE id=?",
-            (text or "(no answer)", jid),
+            "UPDATE journey SET why_answer=?, updated_at=? WHERE id=?",
+            (text or "(no answer)", now_iso(), jid),
         )
         conn.commit()
     print(f"[save_why] jid={jid} len={len(text)}", flush=True)
@@ -144,6 +187,7 @@ def save_why():
 def save_final():
     data = request.get_json(silent=True) or {}
     button = (data.get("button") or "").strip()
+    client_id = (data.get("client_id") or "").strip()
     allowed = {
         "SORRY, NO 💔": "NO",
         "NOT YET 🥹": "NOT_YET",
@@ -152,19 +196,18 @@ def save_final():
     if button not in allowed:
         return jsonify({"ok": False, "error": "Invalid button"}), 400
 
-    jid = session.get("journey_id")
+    jid = get_or_create_journey(client_id)
     if not jid:
-        return jsonify({"ok": False, "error": "No session"}), 400
+        return jsonify({"ok": False, "error": "Missing client_id"}), 400
 
-    now = datetime.utcnow().isoformat(timespec="seconds")
     final = allowed[button]
-    completed = now if final == "YES" else None
+    completed = now_iso() if final == "YES" else None
     with get_db() as conn:
         conn.execute(
             """UPDATE journey
-               SET final_answer=?, selected_button=?, completed_at=?
+               SET final_answer=?, selected_button=?, completed_at=?, updated_at=?
                WHERE id=?""",
-            (final, button, completed, jid),
+            (final, button, completed, now_iso(), jid),
         )
         conn.commit()
     print(f"[save_final] jid={jid} button={button} final={final}", flush=True)
@@ -193,7 +236,9 @@ def admin_logout():
 @login_required
 def admin_dashboard():
     with get_db() as conn:
-        rows = conn.execute("SELECT * FROM journey ORDER BY id DESC").fetchall()
+        rows = conn.execute(
+            "SELECT * FROM journey ORDER BY id DESC"
+        ).fetchall()
     return render_template("admin_dashboard.html", journeys=[dict(r) for r in rows])
 
 
@@ -203,8 +248,6 @@ def admin_delete(jid):
     with get_db() as conn:
         conn.execute("DELETE FROM journey WHERE id=?", (jid,))
         conn.commit()
-    if session.get("journey_id") == jid:
-        session.pop("journey_id", None)
     flash(f"Journey #{jid} deleted.", "success")
     return redirect(url_for("admin_dashboard"))
 

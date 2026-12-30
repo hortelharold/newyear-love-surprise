@@ -1,9 +1,31 @@
 /* =====================================================
-   OUR LITTLE LOVE STORY — MAIN LOGIC (v12 FINAL)
-   Cross-platform download: Android + iPhone + Desktop
+   OUR LITTLE LOVE STORY — MAIN LOGIC (v13 FINAL)
+   client_id based — no session cookie needed
 ===================================================== */
 (function () {
   "use strict";
+
+  // ---------- CLIENT ID (no cookies) ----------
+  var CLIENT_ID_KEY = "loveStoryClientId";
+  var clientId = null;
+
+  function generateClientId() {
+    // Simple unique ID — timestamp + random
+    return "c" + Date.now().toString(36) + "-" +
+           Math.random().toString(36).slice(2, 10) + "-" +
+           Math.random().toString(36).slice(2, 10);
+  }
+
+  function getClientId() {
+    if (clientId) return clientId;
+    try {
+      var stored = localStorage.getItem(CLIENT_ID_KEY);
+      if (stored) { clientId = stored; return clientId; }
+    } catch (_) {}
+    clientId = generateClientId();
+    try { localStorage.setItem(CLIENT_ID_KEY, clientId); } catch (_) {}
+    return clientId;
+  }
 
   // ---------- SCENES ----------
   const scenes = {
@@ -33,11 +55,7 @@
     if (!overlay) { callback(); return; }
     overlay.classList.add("show");
     setTimeout(function () {
-      try {
-        callback();
-      } finally {
-        overlay.classList.remove("show");
-      }
+      try { callback(); } finally { overlay.classList.remove("show"); }
     }, delay);
   }
 
@@ -63,26 +81,19 @@
       if (musicBtn) musicBtn.textContent = "🎵 Music";
     }
   }
-
   function stopMusic() {
     if (bgMusic) bgMusic.pause();
     musicOn = false;
     if (musicBtn) musicBtn.textContent = "🔇 Music";
   }
+  if (musicBtn) musicBtn.addEventListener("click", function () {
+    if (musicOn) stopMusic(); else startMusic();
+  });
+  if (volumeSlider) volumeSlider.addEventListener("input", function () {
+    if (bgMusic) bgMusic.volume = volumeSlider.value / 100;
+  });
 
-  if (musicBtn) {
-    musicBtn.addEventListener("click", function () {
-      if (musicOn) stopMusic(); else startMusic();
-    });
-  }
-
-  if (volumeSlider) {
-    volumeSlider.addEventListener("input", function () {
-      if (bgMusic) bgMusic.volume = volumeSlider.value / 100;
-    });
-  }
-
-  // ---------- SFX POP ----------
+  // ---------- SFX ----------
   var audioCtx = null;
   function playPop(freq) {
     freq = freq || 660;
@@ -100,8 +111,7 @@
       g.gain.setValueAtTime(0.18, audioCtx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
       o.connect(g).connect(audioCtx.destination);
-      o.start();
-      o.stop(audioCtx.currentTime + 0.3);
+      o.start(); o.stop(audioCtx.currentTime + 0.3);
     } catch (_) {}
   }
 
@@ -144,23 +154,41 @@
   function ensureJourney() {
     if (journeyStarted) return Promise.resolve();
     journeyStarted = true;
-    return fetch("/api/session/start", { method: "POST" })
+    var cid = getClientId();
+    return fetch("/api/session/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ client_id: cid }),
+    })
       .then(function (r) { return r.json(); })
-      .catch(function () {});
+      .then(function (data) {
+        console.log("[ensureJourney] response:", data);
+      })
+      .catch(function (err) {
+        console.error("[ensureJourney] error:", err);
+      });
   }
 
   function apiSave(path, payload) {
+    var body = Object.assign({ client_id: getClientId() }, payload || {});
     return fetch(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload || {}),
-    }).catch(function () {});
+      body: JSON.stringify(body),
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        console.log("[apiSave " + path + "]", data);
+      })
+      .catch(function (err) {
+        console.error("[apiSave " + path + "] error:", err);
+      });
   }
 
   // =====================================================
   // PAGE 1: FIRST GIFT → LETTER
   // =====================================================
-  var letterText = "Hi? HAHAHA, Do i know you? HAHAHA, Who are you? HAHAHA, By the way bebe, I know that you been waiting for my surprise or I'm just the one thinking of it, HAHAHA, (I dont care HAHAHA). This is the final HAHAHA, I didn't really expect that I will meet you, you know HAHAHA (sorry for my english, nag english lang ko para morag choy ba HAHAHA), you know I hardly to have a feelings for someone kay manhid man ko gd HAHAHA pero you know I just really can't believe that I'm going to be fall to you HAHAHA, I don't know why? It's just something that keeping in my mind that you have something special (special child HAHAHA) in my heart, you know I just keep missing you even that we only meet at once HAHAHA, i don't even know why HAHAHA. Basta mao nato HAHAHA. ❤️";
+  var letterText = "Before this new year begins, I just want you to know how special you are to me. Meeting you was unexpected, and I am grateful for the chance to know you. I have a few questions for you — I hope you'll answer honestly. ❤️";
 
   var giftBox1 = document.getElementById("giftBox1");
   var typedEl = document.getElementById("typedLetter");
@@ -341,9 +369,7 @@
   if (toPageFinalBtn) {
     toPageFinalBtn.addEventListener("click", function () {
       playPop(780);
-      withLoading(function () {
-        showScene("pageFinal");
-      }, 600);
+      withLoading(function () { showScene("pageFinal"); }, 600);
     });
   }
 
@@ -474,7 +500,6 @@
 
   // =====================================================
   // CERTIFICATE DOWNLOAD — PHOTO + PDF
-  // Android + iPhone + Desktop cross-platform
   // =====================================================
   var downloadBtn = document.getElementById("downloadCert");
   var downloadPdfBtn = document.getElementById("downloadCertPdf");
@@ -486,9 +511,6 @@
   }
   function isAndroid() {
     return /Android/i.test(navigator.userAgent);
-  }
-  function isMobileDevice() {
-    return isIOS() || isAndroid();
   }
 
   function generateCertificateCanvas() {
@@ -547,9 +569,7 @@
 
     try {
       var evt = new MouseEvent("click", {
-        bubbles: true,
-        cancelable: true,
-        view: window,
+        bubbles: true, cancelable: true, view: window,
       });
       link.dispatchEvent(evt);
     } catch (_) {
@@ -569,24 +589,20 @@
     try {
       var file = new File([blob], filename, { type: mimeType });
       if (navigator.canShare({ files: [file] })) {
-        navigator.share({
-          files: [file],
-          title: filename,
-        }).then(function () {
-          if (downloadHint) downloadHint.textContent = successHint;
-        }).catch(function () {
-          if (downloadHint) {
-            downloadHint.textContent =
+        navigator.share({ files: [file], title: filename })
+          .then(function () {
+            if (downloadHint) downloadHint.textContent = successHint;
+          })
+          .catch(function () {
+            if (downloadHint) downloadHint.textContent =
               "Long-press the image above and tap 'Save Image'. 💕";
-          }
-        });
+          });
         return true;
       }
     } catch (_) {}
     return false;
   }
 
-  // ---------- PHOTO (PNG) DOWNLOAD ----------
   if (downloadBtn) {
     downloadBtn.addEventListener("click", function () {
       playPop(700);
@@ -595,7 +611,6 @@
       generateCertificateCanvas().then(function (canvas) {
         var dataURL = canvas.toDataURL("image/png");
         var blob = dataURLToBlob(dataURL);
-
         showPreviewImage(dataURL);
 
         if (tryShareFileIOS(blob, "Our_Certificate_of_Love.png", "image/png",
@@ -613,31 +628,25 @@
             downloadHint.textContent =
               "Long-press the image above → Save Image. 💕";
           } else {
-            downloadHint.textContent =
-              "Saved as Our_Certificate_of_Love.png 💕";
+            downloadHint.textContent = "Saved as Our_Certificate_of_Love.png 💕";
           }
         }
       }).catch(function (err) {
         console.warn("Certificate photo error:", err);
-        if (downloadHint) {
-          downloadHint.textContent =
-            "Couldn't generate image — take a screenshot instead. ❤️";
-        }
+        if (downloadHint) downloadHint.textContent =
+          "Couldn't generate image — take a screenshot instead. ❤️";
       });
     });
   }
 
-  // ---------- PDF DOWNLOAD ----------
   if (downloadPdfBtn) {
     downloadPdfBtn.addEventListener("click", function () {
       playPop(720);
       if (downloadHint) downloadHint.textContent = "Generating your PDF... 💕";
 
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        if (downloadHint) {
-          downloadHint.textContent =
-            "PDF library not loaded. Try reloading the page.";
-        }
+        if (downloadHint) downloadHint.textContent =
+          "PDF library not loaded. Try reloading the page.";
         return;
       }
 
@@ -645,26 +654,17 @@
         var dataURL = canvas.toDataURL("image/png");
         var jsPDF = window.jspdf.jsPDF;
 
-        var pdf = new jsPDF({
-          orientation: "portrait",
-          unit: "mm",
-          format: "a4",
-        });
+        var pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
         var pageW = pdf.internal.pageSize.getWidth();
         var pageH = pdf.internal.pageSize.getHeight();
-        var imgW = canvas.width;
-        var imgH = canvas.height;
-        var ratio = imgW / imgH;
+        var ratio = canvas.width / canvas.height;
 
         var margin = 8;
         var maxW = pageW - margin * 2;
         var maxH = pageH - margin * 2;
         var finalW = maxW;
         var finalH = finalW / ratio;
-        if (finalH > maxH) {
-          finalH = maxH;
-          finalW = finalH * ratio;
-        }
+        if (finalH > maxH) { finalH = maxH; finalW = finalH * ratio; }
         var x = (pageW - finalW) / 2;
         var y = (pageH - finalH) / 2;
 
@@ -686,16 +686,13 @@
             downloadHint.textContent =
               "If nothing saved, tap share icon → Save to Files. 💕";
           } else {
-            downloadHint.textContent =
-              "Saved as Our_Certificate_of_Love.pdf 💕";
+            downloadHint.textContent = "Saved as Our_Certificate_of_Love.pdf 💕";
           }
         }
       }).catch(function (err) {
         console.warn("Certificate PDF error:", err);
-        if (downloadHint) {
-          downloadHint.textContent =
-            "Couldn't generate PDF — use the Photo download instead. ❤️";
-        }
+        if (downloadHint) downloadHint.textContent =
+          "Couldn't generate PDF — use the Photo download instead. ❤️";
       });
     });
   }
