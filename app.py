@@ -19,7 +19,8 @@ ADMIN_PASSWORD_HASH = generate_password_hash(ADMIN_PASSWORD)
 app = Flask(__name__)
 app.secret_key = "replace-with-a-long-random-secret-8f3a9c2b1d5e7f9"
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = True       # ✅ cookie only sent over HTTPS
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"    # ✅ works on same-site + top-level nav
 
 
 # ---------------- DATABASE ----------------
@@ -82,6 +83,7 @@ def start_session():
             conn.commit()
             new_id = cur.lastrowid
         session["journey_id"] = new_id
+        print(f"[start_session] created journey #{new_id}", flush=True)
         return jsonify({"ok": True, "id": new_id, "resumed": False})
     except Exception as e:
         return jsonify({"ok": False, "error": str(e)}), 500
@@ -99,6 +101,7 @@ def save_love():
     with get_db() as conn:
         conn.execute("UPDATE journey SET love_answer=? WHERE id=?", (answer, jid))
         conn.commit()
+    print(f"[save_love] jid={jid} answer={answer}", flush=True)
     return jsonify({"ok": True})
 
 
@@ -114,6 +117,7 @@ def save_legit():
     with get_db() as conn:
         conn.execute("UPDATE journey SET legit_answer=? WHERE id=?", (answer, jid))
         conn.commit()
+    print(f"[save_legit] jid={jid} answer={answer}", flush=True)
     return jsonify({"ok": True})
 
 
@@ -132,6 +136,7 @@ def save_why():
             (text or "(no answer)", jid),
         )
         conn.commit()
+    print(f"[save_why] jid={jid} len={len(text)}", flush=True)
     return jsonify({"ok": True})
 
 
@@ -162,6 +167,7 @@ def save_final():
             (final, button, completed, jid),
         )
         conn.commit()
+    print(f"[save_final] jid={jid} button={button} final={final}", flush=True)
     return jsonify({"ok": True, "final": final})
 
 
