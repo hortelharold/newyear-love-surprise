@@ -1,5 +1,5 @@
 /* =====================================================
-   OUR LITTLE LOVE STORY — MAIN LOGIC (v7 FINAL)
+   OUR LITTLE LOVE STORY — MAIN LOGIC (v8 FINAL)
 ===================================================== */
 (function () {
   "use strict";
@@ -35,7 +35,7 @@
       try {
         callback();
       } finally {
-        overlay.classList.remove("show");  // always runs even if callback throws
+        overlay.classList.remove("show");
       }
     }, delay);
   }
@@ -340,7 +340,9 @@
   if (toPageFinalBtn) {
     toPageFinalBtn.addEventListener("click", function () {
       playPop(780);
-      withLoading(function () { showScene("pageFinal"); }, 600);
+      withLoading(function () {
+        showScene("pageFinal");
+      }, 600);
     });
   }
 
@@ -368,6 +370,12 @@
         finalHeart.style.display = "none";
       }, 1000);
     });
+
+    // Touch fallback for mobile
+    finalHeart.addEventListener("touchstart", function (e) {
+      e.preventDefault();
+      finalHeart.click();
+    }, { passive: false });
   }
 
   var finalNo = document.getElementById("finalNo");
